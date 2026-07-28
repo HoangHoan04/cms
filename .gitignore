@@ -1,3 +1,8 @@
+# Cac sub-project duoi day tu quan ly git repo rieng cua chung
+cms-admin/
+cms-api/
+cms-player/
+
 # Dependencies
 node_modules/
 .pnp
