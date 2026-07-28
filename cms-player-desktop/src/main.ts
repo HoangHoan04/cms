@@ -1,4 +1,5 @@
 import { app } from "electron";
+import { join } from "node:path";
 import { configureAutoStart } from "./autostart";
 import { getDesktopConfig } from "./desktopConfig";
 import { registerIpcHandlers } from "./ipc";
@@ -10,6 +11,14 @@ import {
   disposeWindowResources,
   getMainWindow,
 } from "./window";
+
+// Mặc định Electron dùng %AppData% (Roaming) — có thể sync/copy sang máy khác.
+if (process.platform === "win32") {
+  app.setPath(
+    "userData",
+    join(process.env.LOCALAPPDATA ?? app.getPath("appData"), "CMS Player"),
+  );
+}
 
 registerPrivilegedSchemes();
 

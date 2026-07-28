@@ -11,6 +11,7 @@ const bridge = {
   kind: "electron" as const,
   // Lấy đồng bộ ngay lúc preload vì lớp adapter dùng phiên bản như thuộc tính thường
   appVersion: ipcRenderer.sendSync(IPC.getAppVersionSync) as string,
+  installId: ipcRenderer.sendSync(IPC.getInstallIdSync) as string,
   osType: process.platform === "win32" ? "WINDOWS" : "LINUX",
 
   getDeviceInfo: () => ipcRenderer.invoke(IPC.getDeviceInfo),
