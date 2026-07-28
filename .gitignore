@@ -21,6 +21,9 @@ release/
 cms-player-desktop/dist/
 cms-player-desktop/release/
 cms-player-desktop/web/
+# Thu muc build resources chua icon nen phai giu lai, khac voi build output
+!cms-player-desktop/build/
+!cms-player-desktop/build/**
 
 # Android
 cms-player-android/.gradle/

@@ -1,0 +1,75 @@
+import { app, ipcMain } from "electron";
+import { collectDeviceInfo, collectMetrics } from "./deviceInfo";
+import { IPC } from "./ipcChannels";
+import {
+  clearMediaCache,
+  downloadMedia,
+  lookupMedia,
+  type MediaRef,
+} from "./mediaCache";
+import { powerOff, powerOn, reboot, setSystemVolume } from "./systemActions";
+import { applyUpdate, setApiBaseUrl, type UpdatePayload } from "./updater";
+import { saveRuntimeConfigFile } from "./runtimeConfigFile";
+import { allowQuit, relaunchApp, requireMainWindow } from "./window";
+
+/**
+ * Ảnh chụp từ tiến trình chính lấy được cả nội dung iframe HTML5, khác với cách
+ * dựng lại bằng canvas ở trình duyệt vốn bỏ sót iframe và media cross-origin.
+ */
+async function capturePage(): Promise<string> {
+  const image = await requireMainWindow().webContents.capturePage();
+  if (image.isEmpty()) throw new Error("Ảnh chụp màn hình rỗng");
+  return `data:image/png;base64,${image.toPNG().toString("base64")}`;
+}
+
+export function registerIpcHandlers() {
+  ipcMain.on(IPC.getAppVersionSync, (event) => {
+    event.returnValue = app.getVersion();
+  });
+
+  ipcMain.handle(IPC.getDeviceInfo, () => collectDeviceInfo());
+  ipcMain.handle(IPC.getMetrics, () => collectMetrics());
+
+  ipcMain.handle(IPC.lookupMedia, (_event, media: MediaRef) =>
+    lookupMedia(media),
+  );
+  ipcMain.handle(IPC.downloadMedia, (_event, media: MediaRef) =>
+    downloadMedia(media),
+  );
+  ipcMain.handle(IPC.clearMediaCache, () => clearMediaCache());
+
+  ipcMain.handle(IPC.screenshot, () => capturePage());
+
+  ipcMain.handle(IPC.reboot, async () => {
+    allowQuit();
+    await reboot();
+  });
+
+  ipcMain.handle(IPC.setSystemVolume, (_event, percent: number) =>
+    setSystemVolume(percent),
+  );
+
+  ipcMain.handle(IPC.setPower, async (_event, on: boolean) => {
+    if (on) return powerOn();
+    allowQuit();
+    await powerOff();
+  });
+
+  ipcMain.handle(IPC.applyUpdate, (_event, payload: UpdatePayload) =>
+    applyUpdate(payload),
+  );
+
+  ipcMain.handle(IPC.restartApp, () => {
+    relaunchApp();
+  });
+
+  ipcMain.handle(IPC.setApiBaseUrl, (_event, url: string) => {
+    setApiBaseUrl(url);
+  });
+
+  ipcMain.handle(
+    IPC.saveRuntimeConfig,
+    (_event, payload: { apiBaseUrl: string; deviceLabel?: string }) =>
+      saveRuntimeConfigFile(payload),
+  );
+}

@@ -1,0 +1,17 @@
+{
+  "name": "cms-signage-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scripts đóng gói cms-player thành app native cho Windows, Linux và Android",
+  "scripts": {
+    "build:web": "npm --prefix cms-player run build",
+    "build:win": "npm --prefix cms-player-desktop run dist:win",
+    "build:win:portable": "npm --prefix cms-player-desktop run dist:win:portable",
+    "build:linux": "npm --prefix cms-player-desktop run dist:linux",
+    "build:apk": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-apk.ps1",
+    "build:all": "npm run build:win && npm run build:apk",
+    "setup:android-sdk": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-android-sdk.ps1",
+    "test:e2e:ota": "node scripts/e2e-ota.mjs",
+    "test:e2e:device": "node scripts/e2e-device.mjs"
+  }
+}
