@@ -1,5 +1,6 @@
 import { app, ipcMain } from "electron";
 import { collectDeviceInfo, collectMetrics } from "./deviceInfo";
+import { getOrCreateInstallId } from "./installId";
 import { IPC } from "./ipcChannels";
 import {
   clearMediaCache,
@@ -25,6 +26,10 @@ async function capturePage(): Promise<string> {
 export function registerIpcHandlers() {
   ipcMain.on(IPC.getAppVersionSync, (event) => {
     event.returnValue = app.getVersion();
+  });
+
+  ipcMain.on(IPC.getInstallIdSync, (event) => {
+    event.returnValue = getOrCreateInstallId();
   });
 
   ipcMain.handle(IPC.getDeviceInfo, () => collectDeviceInfo());

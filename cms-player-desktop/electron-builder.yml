@@ -28,8 +28,9 @@ win:
       arch: [x64]
     - target: portable
       arch: [x64]
-  artifactName: ${productName}-Setup-${version}-${arch}.${ext}
-  # Không có cert thương mại — tắt ký số để tránh lỗi signtool/Wine lúc build NSIS
+  # Tên file không dấu cách — tránh lỗi spawn UNKNOWN khi NSIS chạy installer tạm
+  executableName: CMSPlayer
+  artifactName: CMS-Player-Setup-${version}-${arch}.${ext}
   signAndEditExecutable: false
   verifyUpdateCodeSignature: false
 
@@ -44,7 +45,7 @@ nsis:
   runAfterFinish: true
 
 portable:
-  artifactName: ${productName}-Portable-${version}-${arch}.${ext}
+  artifactName: CMS-Player-Portable-${version}-${arch}.${ext}
 
 linux:
   target:

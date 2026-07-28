@@ -1,7 +1,7 @@
 {
   "name": "cms-player-desktop",
   "productName": "CMS Player",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Trinh phat digital signage cho Windows va Linux",
   "private": true,
   "main": "dist/main.js",

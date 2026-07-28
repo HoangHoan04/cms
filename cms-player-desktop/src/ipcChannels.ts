@@ -1,5 +1,6 @@
 export const IPC = {
   getAppVersionSync: "cms:get-app-version-sync",
+  getInstallIdSync: "cms:get-install-id-sync",
   getDeviceInfo: "cms:get-device-info",
   getMetrics: "cms:get-metrics",
   lookupMedia: "cms:lookup-media",

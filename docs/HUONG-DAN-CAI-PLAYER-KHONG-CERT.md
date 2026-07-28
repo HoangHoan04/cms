@@ -8,7 +8,7 @@ là bình thường, **không phải virus**.
 
 ## Cách 1 — Cài đặt (khuyến nghị cho màn hình quảng cáo)
 
-1. Copy file **`CMS Player-Setup-x64.exe`** vào máy player.
+1. Copy file **`CMS-Player-Setup-x64.exe`** vào máy player.
 2. Double-click file cài đặt.
 3. Nếu thấy **"Windows protected your PC"** / **"Microsoft Defender SmartScreen"**:
    - Bấm **More info** (Thông tin thêm)
@@ -40,7 +40,7 @@ là bình thường, **không phải virus**.
 Dùng khi thử nhanh hoặc không muốn cài vào Program Files.
 
 1. Tạo thư mục cố định, ví dụ: **`C:\CMSPlayer`**
-2. Copy file **`CMS Player-Portable-x64.exe`** vào thư mục đó (đừng để trên Desktop hay Downloads)
+2. Copy file **`CMS-Player-Portable-x64.exe`** vào thư mục đó (đừng để trên Desktop hay Downloads)
 3. Double-click → nếu SmartScreen cảnh báo: **More info → Run anyway** (như trên)
 4. Cấu hình server: **`Ctrl + Alt + Shift + S`** → PIN **`246813`** → lưu URL API
 
@@ -56,7 +56,10 @@ Dùng khi thử nhanh hoặc không muốn cài vào Program Files.
 
 - **Installer:** chạy file Setup bản mới, cài đè. SmartScreen có thể hỏi lại **một lần**.
 - **Portable:** thay file `.exe` trong `C:\CMSPlayer\`, giữ nguyên cấu hình trong  
-  `%APPDATA%\CMS Player\`.
+  `%LocalAppData%\CMS Player\`.
+
+**Quan trọng:** Chỉ gửi file `.exe` — **không** copy thư mục `%AppData%\CMS Player`
+hay `%LocalAppData%\CMS Player` sang máy khác (đó là dữ liệu ghép nối thiết bị cũ).
 
 ---
 

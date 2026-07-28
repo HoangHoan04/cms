@@ -44,9 +44,9 @@ npm run build:win
 
 Kết quả trong `cms-player-desktop\release`:
 
-- `CMS Player-Setup-<version>-x64.exe` — bộ cài NSIS, cài cho toàn máy
+- `CMS-Player-Setup-<version>-x64.exe` — bộ cài NSIS, cài cho toàn máy
   (`perMachine`), tự tạo shortcut khởi động.
-- `CMS Player-Portable-<version>-x64.exe` — bản chạy trực tiếp, dùng để thử
+- `CMS-Player-Portable-<version>-x64.exe` — bản chạy trực tiếp, dùng để thử
   nhanh trên máy khách.
 - `latest.yml` + `.blockmap` — file kênh cập nhật, cần khi phát hành OTA (mục 5).
 
@@ -71,7 +71,7 @@ Build chỉ portable:
 npm run build:win:portable
 ```
 
-File ra: `cms-player-desktop\release\CMS Player-Portable-<version>-x64.exe`
+File ra: `cms-player-desktop\release\CMS-Player-Portable-<version>-x64.exe`
 
 **Gửi cho khách:** kèm file `docs/HUONG-DAN-CAI-PLAYER-KHONG-CERT.md` (copy nội dung
 hoặc in PDF).
@@ -79,6 +79,11 @@ hoặc in PDF).
 **Lưu ý kỹ thuật:** Sau lần bỏ qua SmartScreen đầu tiên, Windows thường **không**
 hỏi lại với cùng file (cùng đường dẫn). Cập nhật version mới → có thể hỏi lại
 **một lần** cho file `.exe` mới. Không cần chạy lệnh ký self-signed trên máy khách.
+
+**Không copy thư mục `%AppData%` hoặc `%LocalAppData%\CMS Player`** sang máy khác —
+đó là dữ liệu ghép nối và cache của thiết bị cũ. Chỉ gửi file `.exe` installer/portable.
+Từ bản **1.0.4**, app lưu dữ liệu tại `%LocalAppData%\CMS Player` (không Roaming)
+và gắn credentials với **mã cài đặt riêng từng máy**.
 
 ### 2.2 Tự khởi động và kiosk
 
