@@ -1,0 +1,37 @@
+import { contextBridge, ipcRenderer } from "electron";
+import { IPC } from "./ipcChannels";
+
+interface MediaRef {
+  id: string;
+  url: string;
+  checksum: string;
+}
+
+const bridge = {
+  kind: "electron" as const,
+  // Lấy đồng bộ ngay lúc preload vì lớp adapter dùng phiên bản như thuộc tính thường
+  appVersion: ipcRenderer.sendSync(IPC.getAppVersionSync) as string,
+  osType: process.platform === "win32" ? "WINDOWS" : "LINUX",
+
+  getDeviceInfo: () => ipcRenderer.invoke(IPC.getDeviceInfo),
+  getMetrics: () => ipcRenderer.invoke(IPC.getMetrics),
+
+  lookupMedia: (media: MediaRef) => ipcRenderer.invoke(IPC.lookupMedia, media),
+  downloadMedia: (media: MediaRef) =>
+    ipcRenderer.invoke(IPC.downloadMedia, media),
+  clearMediaCache: () => ipcRenderer.invoke(IPC.clearMediaCache),
+
+  screenshot: () => ipcRenderer.invoke(IPC.screenshot),
+  reboot: () => ipcRenderer.invoke(IPC.reboot),
+  setSystemVolume: (percent: number) =>
+    ipcRenderer.invoke(IPC.setSystemVolume, percent),
+  setPower: (on: boolean) => ipcRenderer.invoke(IPC.setPower, on),
+  applyUpdate: (payload: unknown) => ipcRenderer.invoke(IPC.applyUpdate, payload),
+  restartApp: () => ipcRenderer.invoke(IPC.restartApp),
+
+  setApiBaseUrl: (url: string) => ipcRenderer.invoke(IPC.setApiBaseUrl, url),
+  saveRuntimeConfig: (payload: { apiBaseUrl: string; deviceLabel?: string }) =>
+    ipcRenderer.invoke(IPC.saveRuntimeConfig, payload),
+};
+
+contextBridge.exposeInMainWorld("cmsNative", bridge);

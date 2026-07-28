@@ -1,0 +1,31 @@
+{
+  "name": "cms-player-desktop",
+  "productName": "CMS Player",
+  "version": "1.0.3",
+  "description": "Trinh phat digital signage cho Windows va Linux",
+  "private": true,
+  "main": "dist/main.js",
+  "author": "CMS Signage",
+  "license": "UNLICENSED",
+  "scripts": {
+    "sync:web": "node scripts/sync-web.mjs",
+    "compile": "tsc -p tsconfig.json",
+    "build": "npm run sync:web && npm run compile",
+    "start": "npm run build && electron . --no-kiosk --no-reboot --no-autostart",
+    "start:kiosk": "npm run build && electron .",
+    "dist:win": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dist-win.ps1",
+    "dist:win:portable": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dist-win-portable.ps1",
+    "dist:linux": "npm run build && electron-builder --linux --x64 --arm64",
+    "dist:dir": "npm run build && electron-builder --dir"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2",
+    "systeminformation": "^5.27.11"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "electron": "^39.2.5",
+    "electron-builder": "^26.0.12",
+    "typescript": "~5.9.3"
+  }
+}

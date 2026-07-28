@@ -1,0 +1,16 @@
+export const IPC = {
+  getAppVersionSync: "cms:get-app-version-sync",
+  getDeviceInfo: "cms:get-device-info",
+  getMetrics: "cms:get-metrics",
+  lookupMedia: "cms:lookup-media",
+  downloadMedia: "cms:download-media",
+  clearMediaCache: "cms:clear-media-cache",
+  screenshot: "cms:screenshot",
+  reboot: "cms:reboot",
+  setSystemVolume: "cms:set-system-volume",
+  setPower: "cms:set-power",
+  applyUpdate: "cms:apply-update",
+  restartApp: "cms:restart-app",
+  setApiBaseUrl: "cms:set-api-base-url",
+  saveRuntimeConfig: "cms:save-runtime-config",
+} as const;
