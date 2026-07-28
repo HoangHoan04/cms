@@ -6,10 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.util.Log
 
-/**
- * PackageInstaller bắt buộc phải nhận một IntentSender tường minh. Máy sẽ tự
- * khởi động lại app sau khi cài xong nên ở đây chỉ cần ghi lại kết quả.
- */
+
 class InstallResultReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {

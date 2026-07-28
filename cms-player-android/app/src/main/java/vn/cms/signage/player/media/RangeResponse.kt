@@ -7,10 +7,7 @@ import java.io.FilterInputStream
 import java.io.InputStream
 import java.io.RandomAccessFile
 
-/**
- * WebView xin từng đoạn byte khi tua video. Nếu chỉ trả cả file với mã 200 thì
- * thanh tua và việc phát lại từ giữa sẽ không hoạt động.
- */
+
 object RangeResponse {
 
     private val RANGE_PATTERN = Regex("""bytes=(\d*)-(\d*)""")
@@ -77,7 +74,6 @@ object RangeResponse {
     }
 }
 
-/** Đọc đúng một khoảng byte trong file, không nạp cả file vào bộ nhớ. */
 private class BoundedFileStream(file: File, start: Long, private var remaining: Long) :
     FilterInputStream(RandomAccessFileStream(file, start)) {
 

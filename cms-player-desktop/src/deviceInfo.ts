@@ -32,10 +32,6 @@ function isUsableMac(mac?: string): boolean {
   return !!mac && mac !== "00:00:00:00:00:00";
 }
 
-/**
- * Ưu tiên card mạng đang thực sự dùng để ra Internet, tránh lấy nhầm MAC của
- * adapter ảo (VMware, WSL, Hyper-V) vốn giống nhau trên nhiều máy.
- */
 async function readMacAddress(): Promise<string | undefined> {
   try {
     const interfaces = await si.networkInterfaces();
@@ -43,7 +39,13 @@ async function readMacAddress(): Promise<string | undefined> {
 
     const preferred =
       list.find((i) => i.default && isUsableMac(i.mac)) ??
-      list.find((i) => !i.internal && !i.virtual && i.operstate === "up" && isUsableMac(i.mac)) ??
+      list.find(
+        (i) =>
+          !i.internal &&
+          !i.virtual &&
+          i.operstate === "up" &&
+          isUsableMac(i.mac),
+      ) ??
       list.find((i) => !i.internal && isUsableMac(i.mac));
 
     return preferred?.mac?.toUpperCase();
@@ -63,13 +65,15 @@ export async function collectDeviceInfo(): Promise<NativeDeviceInfo> {
   const width = Math.round(primary.size.width * primary.scaleFactor);
   const height = Math.round(primary.size.height * primary.scaleFactor);
 
-  const model = system?.model && system.model !== "Unknown" ? system.model : undefined;
+  const model =
+    system?.model && system.model !== "Unknown" ? system.model : undefined;
   const manufacturer =
     system?.manufacturer && system.manufacturer !== "Unknown"
       ? system.manufacturer
       : undefined;
   const serial =
-    system?.serial && !["Unknown", "-", "Default string"].includes(system.serial)
+    system?.serial &&
+    !["Unknown", "-", "Default string"].includes(system.serial)
       ? system.serial
       : undefined;
 
@@ -102,7 +106,6 @@ export async function collectMetrics(): Promise<NativeMetrics> {
   }
 
   if (mem?.total) {
-    // `available` tính cả bộ nhớ đệm có thể thu hồi, sát với cảm nhận thực tế
     const used = mem.total - (mem.available || mem.free);
     metrics.ramUsage = Math.round((used / mem.total) * 1000) / 10;
   }

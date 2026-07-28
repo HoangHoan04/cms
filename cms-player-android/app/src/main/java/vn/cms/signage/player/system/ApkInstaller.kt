@@ -40,7 +40,6 @@ object ApkInstaller {
             connection.disconnect()
         }
 
-        // Cài nhầm file hỏng sẽ làm hỏng luôn màn hình đang chạy, phải đối chiếu trước
         if (!expectedSha512.isNullOrBlank() && !matchesChecksum(temp, expectedSha512)) {
             temp.delete()
             throw IllegalStateException("Bản cập nhật tải về sai checksum, đã huỷ cài đặt")
@@ -60,7 +59,6 @@ object ApkInstaller {
         installWithUserConfirmation(context, apk)
     }
 
-    /** Chỉ chạy được khi app là device owner, đây là cách duy nhất cài không cần người bấm. */
     private fun installSilently(context: Context, apk: File): Boolean = runCatching {
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(
@@ -105,10 +103,7 @@ object ApkInstaller {
         context.startActivity(intent)
     }
 
-    /**
-     * electron-builder ghi sha512 dạng base64 còn nhiều công cụ khác dùng hex,
-     * nên chấp nhận cả hai để không phụ thuộc vào cách máy chủ sinh checksum.
-     */
+
     private fun matchesChecksum(file: File, expected: String): Boolean {
         val digest = MessageDigest.getInstance("SHA-512")
         file.inputStream().use { input ->

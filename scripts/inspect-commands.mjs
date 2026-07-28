@@ -1,9 +1,4 @@
-/**
- * Liet ke cac lenh gan day cua tung thiet bi qua API admin, dung de truy nguyen
- * khi player lam viec gi bat thuong.
- *
- * Dung:  node scripts/inspect-commands.mjs [baseUrl]
- */
+
 const BASE = (process.argv[2] || 'http://127.0.0.1:4399/api').replace(/\/+$/, '');
 const ADMIN = { username: 'admin', password: 'DA-XOA' };
 
@@ -21,7 +16,7 @@ async function call(path, { method = 'POST', token, body } = {}) {
 
 const login = await call('/admin/auth/login', { body: ADMIN });
 const token = login.accessToken || login.token || login.data?.accessToken;
-if (!token) throw new Error('Khong dang nhap duoc admin');
+if (!token) throw new Error('Không đăng nhập được admin');
 
 const devices = await call('/admin/device/pagination', {
   token,

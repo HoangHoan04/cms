@@ -4,17 +4,10 @@ import { getDesktopConfigPath } from "./paths";
 export interface DesktopConfig {
   kiosk: boolean;
   hideCursor: boolean;
-  /** Cho phép thoát bằng tổ hợp phím kỹ thuật. Tắt hẳn nếu muốn khoá cứng. */
   allowExitShortcut: boolean;
   autoStart: boolean;
-  /** Giờ khởi động lại hằng ngày dạng "HH:mm", để trống thì không restart. */
   dailyRestartAt: string | null;
-  /** Bật DevTools để chẩn đoán tại hiện trường. */
   devTools: boolean;
-  /**
-   * Cho phép lệnh REBOOT / POWER_OFF gọi shutdown của hệ điều hành.
-   * Bản chạy bằng `npm start` mặc định tắt để không reset máy khi thử nghiệm.
-   */
   allowSystemPower: boolean;
 }
 
@@ -28,7 +21,6 @@ const defaults: DesktopConfig = {
   allowSystemPower: true,
 };
 
-/** Cờ dòng lệnh để kỹ thuật viên thoát chế độ kiosk khi cần chẩn đoán tại chỗ. */
 function readCommandLineOverrides(): Partial<DesktopConfig> {
   const overrides: Partial<DesktopConfig> = {};
   const args = process.argv.slice(1);
@@ -52,11 +44,13 @@ export function getDesktopConfig(): DesktopConfig {
 
   let fromFile: Partial<DesktopConfig> = {};
   try {
-    // Notepad trên Windows lưu kèm BOM, JSON.parse sẽ chết nếu không bỏ đi
-    const raw = readFileSync(getDesktopConfigPath(), "utf8").replace(/^\uFEFF/, "");
+    const raw = readFileSync(getDesktopConfigPath(), "utf8").replace(
+      /^\uFEFF/,
+      "",
+    );
     fromFile = JSON.parse(raw) as Partial<DesktopConfig>;
   } catch {
-    // Không có file cấu hình là trường hợp bình thường của bản cài mới
+    //! Không có file cấu hình là trường hợp bình thường của bản cài mới
   }
 
   cached = { ...defaults, ...fromFile, ...readCommandLineOverrides() };

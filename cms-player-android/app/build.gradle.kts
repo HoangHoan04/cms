@@ -5,7 +5,6 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Khoá ký nằm ngoài repo. Không có file này thì vẫn build được bản debug.
 val keystoreProperties = Properties().apply {
     val file = rootProject.file("keystore.properties")
     if (file.exists()) file.inputStream().use { load(it) }
@@ -17,7 +16,6 @@ android {
 
     defaultConfig {
         applicationId = "vn.cms.signage.player"
-        // Nhiều box Android giá rẻ ngoài thị trường vẫn chạy Android 5–7
         minSdk = 21
         targetSdk = 34
         versionCode = 2

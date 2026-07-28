@@ -9,7 +9,6 @@ interface MediaRef {
 
 const bridge = {
   kind: "electron" as const,
-  // Lấy đồng bộ ngay lúc preload vì lớp adapter dùng phiên bản như thuộc tính thường
   appVersion: ipcRenderer.sendSync(IPC.getAppVersionSync) as string,
   installId: ipcRenderer.sendSync(IPC.getInstallIdSync) as string,
   osType: process.platform === "win32" ? "WINDOWS" : "LINUX",
@@ -27,7 +26,8 @@ const bridge = {
   setSystemVolume: (percent: number) =>
     ipcRenderer.invoke(IPC.setSystemVolume, percent),
   setPower: (on: boolean) => ipcRenderer.invoke(IPC.setPower, on),
-  applyUpdate: (payload: unknown) => ipcRenderer.invoke(IPC.applyUpdate, payload),
+  applyUpdate: (payload: unknown) =>
+    ipcRenderer.invoke(IPC.applyUpdate, payload),
   restartApp: () => ipcRenderer.invoke(IPC.restartApp),
 
   setApiBaseUrl: (url: string) => ipcRenderer.invoke(IPC.setApiBaseUrl, url),

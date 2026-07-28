@@ -26,10 +26,6 @@ async function tryCommands(
   );
 }
 
-/**
- * Bản `npm start` và bản chạy với --no-reboot không được gọi shutdown —
- * lần thử nghiệm trước đã vô tình reset cả máy vì server còn lệnh REBOOT.
- */
 function assertSystemPowerAllowed(action: string): void {
   const config = getDesktopConfig();
   const unpackaged = !app.isPackaged;
@@ -69,10 +65,6 @@ export function powerOff(): Promise<void> {
   ]);
 }
 
-/**
- * Máy đang tắt thì chính nó không thể tự bật. Việc này phải do phía server làm
- * bằng Wake-on-LAN hoặc bộ hẹn giờ nguồn, nên báo lỗi rõ thay vì im lặng.
- */
 export function powerOn(): Promise<void> {
   return Promise.reject(
     new Error(
@@ -115,10 +107,6 @@ public static class SystemAudio {
 "@
 `;
 
-/**
- * Âm lượng trong app đã được chỉnh riêng ở tầng web, đây chỉ là chỉnh thêm mức
- * của hệ điều hành nên thất bại cũng không ảnh hưởng tới việc phát.
- */
 export async function setSystemVolume(percent: number): Promise<void> {
   const level = Math.min(100, Math.max(0, Math.round(percent)));
 

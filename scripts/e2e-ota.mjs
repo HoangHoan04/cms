@@ -1,9 +1,4 @@
-/**
- * Kiem tra end-to-end phan he cap nhat OTA: dang nhap admin, upload ban phat
- * hanh, roi doi vai thanh thiet bi de goi check / latest.yml / tai file.
- *
- * Dung:  node scripts/e2e-ota.mjs [baseUrl]
- */
+
 import { createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { basename } from 'node:path';
@@ -43,7 +38,7 @@ async function login() {
   const token =
     body.accessToken || body.token || body.data?.accessToken || body.data?.token;
   if (!token) {
-    throw new Error(`Khong lay duoc token admin: ${JSON.stringify(body)}`);
+    throw new Error(`Không lấy được token admin: ${JSON.stringify(body)}`);
   }
   return token;
 }
@@ -76,7 +71,6 @@ async function main() {
   const token = await login();
   console.log('Dang nhap admin: OK\n');
 
-  // --- Windows: kiem tra ca latest.yml cho electron-updater -----------------
   console.log('[1] Upload ban Windows');
   const win = await uploadRelease(token, {
     file: 'cms-player-desktop/release/CMS Player-Setup-1.0.0-x64.exe',

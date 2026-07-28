@@ -13,7 +13,6 @@ let apiBaseUrl: string | null = null;
 let configured = false;
 let updating = false;
 
-/** Renderer là nơi biết URL server thật sau khi đọc runtime config. */
 export function setApiBaseUrl(url: string) {
   if (url && url !== apiBaseUrl) {
     apiBaseUrl = url.replace(/\/+$/, "");
@@ -59,7 +58,6 @@ function configureFeed() {
 
   autoUpdater.on("update-downloaded", (info) => {
     console.info(`[update] Đã tải xong ${info.version}, đang cài đặt`);
-    // Cửa sổ kiosk chặn sự kiện đóng, phải mở khoá trước khi trình cài chạy
     allowQuit();
     setImmediate(() => autoUpdater.quitAndInstall(true, true));
   });
@@ -69,7 +67,9 @@ function configureFeed() {
 
 export async function applyUpdate(payload: UpdatePayload = {}): Promise<void> {
   if (!app.isPackaged) {
-    throw new Error("Chỉ cập nhật được ở bản đã đóng gói, không chạy ở chế độ dev");
+    throw new Error(
+      "Chỉ cập nhật được ở bản đã đóng gói, không chạy ở chế độ dev",
+    );
   }
   if (updating) return;
 

@@ -8,15 +8,11 @@ import {
   lookupMedia,
   type MediaRef,
 } from "./mediaCache";
+import { saveRuntimeConfigFile } from "./runtimeConfigFile";
 import { powerOff, powerOn, reboot, setSystemVolume } from "./systemActions";
 import { applyUpdate, setApiBaseUrl, type UpdatePayload } from "./updater";
-import { saveRuntimeConfigFile } from "./runtimeConfigFile";
 import { allowQuit, relaunchApp, requireMainWindow } from "./window";
 
-/**
- * Ảnh chụp từ tiến trình chính lấy được cả nội dung iframe HTML5, khác với cách
- * dựng lại bằng canvas ở trình duyệt vốn bỏ sót iframe và media cross-origin.
- */
 async function capturePage(): Promise<string> {
   const image = await requireMainWindow().webContents.capturePage();
   if (image.isEmpty()) throw new Error("Ảnh chụp màn hình rỗng");

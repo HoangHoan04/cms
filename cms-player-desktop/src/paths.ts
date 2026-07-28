@@ -15,10 +15,6 @@ export function getMediaDir(): string {
   return join(app.getPath("userData"), "media");
 }
 
-/**
- * Bản ghi đè nằm ngoài gói cài đặt để kỹ thuật viên sửa được URL server mà
- * không cần build lại app.
- */
 export function getRuntimeConfigOverridePath(): string {
   return join(app.getPath("userData"), "runtime-config.json");
 }

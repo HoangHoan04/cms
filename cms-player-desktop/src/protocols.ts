@@ -1,8 +1,8 @@
 import { protocol } from "electron";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
-import { Readable } from "node:stream";
 import { extname, join, normalize, resolve, sep } from "node:path";
+import { Readable } from "node:stream";
 import {
   APP_SCHEME,
   MEDIA_SCHEME,
@@ -44,10 +44,11 @@ const MIME_TYPES: Record<string, string> = {
 };
 
 function mimeFor(filePath: string): string {
-  return MIME_TYPES[extname(filePath).toLowerCase()] ?? "application/octet-stream";
+  return (
+    MIME_TYPES[extname(filePath).toLowerCase()] ?? "application/octet-stream"
+  );
 }
 
-/** Chặn `..` trong URL đi ra ngoài thư mục được phép phục vụ. */
 function resolveWithinRoot(root: string, pathname: string): string | null {
   const decoded = decodeURIComponent(pathname).replace(/^\/+/, "");
   const candidate = resolve(root, normalize(decoded));
@@ -59,11 +60,10 @@ function toWebStream(stream: Readable): ReadableStream<Uint8Array> {
   return Readable.toWeb(stream) as unknown as ReadableStream<Uint8Array>;
 }
 
-/**
- * Chromium xin từng đoạn khi tua video, nên phải trả 206 kèm Content-Range.
- * Nếu bỏ qua, thanh tua của thẻ video sẽ không hoạt động.
- */
-async function serveFile(filePath: string, request: Request): Promise<Response> {
+async function serveFile(
+  filePath: string,
+  request: Request,
+): Promise<Response> {
   let size: number;
   try {
     const info = await stat(filePath);
@@ -88,15 +88,18 @@ async function serveFile(filePath: string, request: Request): Promise<Response> 
       });
     }
 
-    return new Response(toWebStream(createReadStream(filePath, { start, end })), {
-      status: 206,
-      headers: {
-        "Content-Type": contentType,
-        "Content-Length": String(end - start + 1),
-        "Content-Range": `bytes ${start}-${end}/${size}`,
-        "Accept-Ranges": "bytes",
+    return new Response(
+      toWebStream(createReadStream(filePath, { start, end })),
+      {
+        status: 206,
+        headers: {
+          "Content-Type": contentType,
+          "Content-Length": String(end - start + 1),
+          "Content-Range": `bytes ${start}-${end}/${size}`,
+          "Accept-Ranges": "bytes",
+        },
       },
-    });
+    );
   }
 
   return new Response(toWebStream(createReadStream(filePath)), {
@@ -109,10 +112,6 @@ async function serveFile(filePath: string, request: Request): Promise<Response> 
   });
 }
 
-/**
- * Phải khai báo trước khi app ready. Dùng scheme riêng thay cho `file://` để
- * trang có origin ổn định, nhờ đó localStorage và IndexedDB mới tồn tại lâu dài.
- */
 export function registerPrivilegedSchemes() {
   protocol.registerSchemesAsPrivileged([
     {
@@ -141,14 +140,13 @@ export function registerProtocolHandlers() {
   protocol.handle(APP_SCHEME, async (request) => {
     const { pathname } = new URL(request.url);
 
-    // Bản ghi đè ngoài gói cài được ưu tiên hơn bản đóng gói sẵn
     if (pathname === "/runtime-config.json") {
       const override = getRuntimeConfigOverridePath();
       try {
         await stat(override);
         return serveFile(override, request);
       } catch {
-        // Chưa ghi đè thì dùng bản mặc định trong gói
+        //! Chưa ghi đè thì dùng bản mặc định trong gói
       }
     }
 

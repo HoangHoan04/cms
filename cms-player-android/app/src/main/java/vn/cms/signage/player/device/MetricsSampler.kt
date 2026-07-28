@@ -11,10 +11,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
-/**
- * Đo tải CPU phải so hai lần lấy mẫu cách nhau, không thể trả kết quả tức thì.
- * Bộ lấy mẫu chạy nền theo chu kỳ để phía JS đọc được ngay mà không bị chặn.
- */
+
 class MetricsSampler(private val context: Context) {
 
     companion object {
@@ -44,11 +41,7 @@ class MetricsSampler(private val context: Context) {
         )
     }
 
-    /**
-     * Từ Android 8 hệ thống chặn đọc /proc/stat của tiến trình khác, nên chỉ đo
-     * được CPU của chính trình phát. Trên box chuyên dụng thì con số này phản
-     * ánh gần đúng tải của cả máy.
-     */
+
     private fun sampleCpu() {
         val jiffies = readProcessJiffies() ?: return
         val now = SystemClock.elapsedRealtime()
@@ -67,14 +60,12 @@ class MetricsSampler(private val context: Context) {
 
     private fun readProcessJiffies(): Long? = runCatching {
         val fields = File("/proc/self/stat").readText().split(" ")
-        // Trường 14 và 15 là utime và stime theo tài liệu proc(5)
         fields[13].toLong() + fields[14].toLong()
     }.getOrNull()
 
     private fun readTemperature(): Double? {
         for (path in THERMAL_ZONES) {
             val raw = runCatching { File(path).readText().trim().toDouble() }.getOrNull() ?: continue
-            // Có máy trả milli độ C, có máy trả độ C
             val celsius = if (raw > 1000) raw / 1000.0 else raw
             if (celsius in 1.0..150.0) return Math.round(celsius * 10) / 10.0
         }

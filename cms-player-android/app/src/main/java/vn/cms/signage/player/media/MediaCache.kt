@@ -8,10 +8,7 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
-/**
- * Media được lưu thẳng ra file thay vì nhét vào IndexedDB. Một video 500MB nếu
- * đi qua blob của WebView sẽ phải nằm trọn trong RAM, box 1–2GB sẽ bị kill.
- */
+
 class MediaCache(context: Context) {
 
     companion object {
@@ -54,13 +51,11 @@ class MediaCache(context: Context) {
 
     fun resolveFile(fileName: String): File? {
         val decoded = java.net.URLDecoder.decode(fileName, "UTF-8")
-        // Chặn đường dẫn kiểu ../ đi ra ngoài thư mục cache
         val candidate = File(root, decoded).canonicalFile
         if (!candidate.path.startsWith(root.canonicalPath + File.separator)) return null
         return if (candidate.isFile) candidate else null
     }
 
-    /** Trả về JSON {url, checksumMatches} hoặc null nếu chưa từng tải media này. */
     fun lookup(mediaId: String, checksum: String): JSONObject? = synchronized(lock) {
         val entry = index.optJSONObject(mediaId) ?: return null
         val fileName = entry.optString("file")
@@ -91,7 +86,6 @@ class MediaCache(context: Context) {
                 throw IllegalStateException("Tải media thất bại: HTTP ${connection.responseCode}")
             }
 
-            // Ghi ra file tạm rồi mới đổi tên, mất điện giữa chừng không để lại file hỏng
             connection.inputStream.use { input ->
                 FileOutputStream(temp).use { output -> input.copyTo(output, 128 * 1024) }
             }

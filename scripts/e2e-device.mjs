@@ -1,10 +1,4 @@
-/**
- * Kiem tra end-to-end vong doi thiet bi native: ghep doi, gui heartbeat kem
- * thong tin may that, nhan va ack lenh tu admin, hoi ban cap nhat bang JWT
- * thiet bi. Thiet bi thu nghiem duoc xoa mem o buoc cuoi.
- *
- * Dung:  node scripts/e2e-device.mjs [baseUrl]
- */
+
 const BASE = (process.argv[2] || 'http://127.0.0.1:4399/api').replace(/\/+$/, '');
 const ADMIN = { username: 'admin', password: 'DA-XOA' };
 
@@ -48,8 +42,8 @@ async function main() {
   const login = await call('/admin/auth/login', { body: ADMIN });
   const adminToken =
     login.body.accessToken || login.body.token || login.body.data?.accessToken;
-  if (!adminToken) throw new Error(`Khong dang nhap duoc: ${login.body.raw || ''}`);
-  console.log('Dang nhap admin: OK\n');
+  if (!adminToken) throw new Error(`Không đăng nhập được: ${login.body.raw || ''}`);
+  console.log('Đăng nhập admin: OK\n');
 
   const branches = await call('/admin/branch/pagination', {
     token: adminToken,
@@ -57,43 +51,43 @@ async function main() {
   });
   const branchId = branches.body?.data?.[0]?.id;
   if (!branchId) {
-    throw new Error('Chua co chi nhanh nao trong he thong, khong the ghep thiet bi');
+    throw new Error('Chưa có chi nhánh nào trong hệ thống, không thể ghép thiết bị');
   }
 
-  console.log('[1] Player xin ma pairing');
+  console.log('[1] Player xin mã pairing');
   const pairing = await call('/player/device/pairing/request', {
     body: { deviceHintCode: crypto.randomUUID(), osType: 'WINDOWS' },
   });
   const code = pairing.body?.data?.code;
-  check('tra ve ma 6 chu so', /^\d{6}$/.test(code || ''), code);
+  check('Trả về mã 6 chữ số', /^\d{6}$/.test(code || ''), code);
 
   const beforePair = await call(`/player/device/pairing/${code}/status`, {
     method: 'GET',
   });
-  check('trang thai ban dau la PENDING', beforePair.body?.data?.status === 'PENDING');
+  check('trạng thái ban đầu là PENDING', beforePair.body?.data?.status === 'PENDING');
 
-  console.log('\n[2] Admin ghep thiet bi');
+  console.log('\n[2] Admin ghép thiết bị');
   const paired = await call('/admin/device/pair', {
     token: adminToken,
     body: { code, branchId, name: 'E2E Native Player' },
   });
-  check('ghep thanh cong', paired.status === 200, JSON.stringify(paired.body).slice(0, 200));
+  check('ghép thành công', paired.status === 200, JSON.stringify(paired.body).slice(0, 200));
 
   const afterPair = await call(`/player/device/pairing/${code}/status`, {
     method: 'GET',
   });
   const deviceId = afterPair.body?.data?.deviceId;
   const deviceToken = afterPair.body?.data?.credentials?.accessToken;
-  check('player nhan duoc deviceId', !!deviceId);
-  check('player nhan duoc access token', !!deviceToken);
+  check('Player nhận được deviceId', !!deviceId);
+  check('Player nhận được access token', !!deviceToken);
 
   const reread = await call(`/player/device/pairing/${code}/status`, { method: 'GET' });
   check(
-    'token chi phat mot lan',
+    'Token chỉ còn tồn tại 1 lần, đọc lại trả về null',
     reread.body?.data?.credentials?.accessToken === null,
   );
 
-  console.log('\n[3] Heartbeat kem thong tin may that');
+  console.log('\n[3] Heartbeat kèm thông tin phần cứng, OS, appVersion, MAC');
   const heartbeat = await call(`/player/device/${deviceId}/heartbeat`, {
     token: deviceToken,
     body: {
@@ -116,24 +110,24 @@ async function main() {
       timezone: 'Asia/Ho_Chi_Minh',
     },
   });
-  check('heartbeat duoc ghi nhan', heartbeat.status === 200, JSON.stringify(heartbeat.body).slice(0, 200));
+  check('Heartbeat được ghi nhận', heartbeat.status === 200, JSON.stringify(heartbeat.body).slice(0, 200));
 
   const detail = await call('/admin/device/find-by-id', {
     token: adminToken,
     body: { id: deviceId },
   });
   const device = detail.body?.data;
-  check('thiet bi chuyen sang ONLINE', device?.status === 'ONLINE', device?.status);
-  check('luu dung MAC that', device?.macAddress === 'A4:BB:6D:11:22:33', device?.macAddress);
-  check('luu dung appVersion', device?.appVersion === '1.0.0', device?.appVersion);
+  check('thiết bị chuyển sang ONLINE', device?.status === 'ONLINE', device?.status);
+  check('lưu đúng MAC thiết', device?.macAddress === 'A4:BB:6D:11:22:33', device?.macAddress);
+  check('lưu đúng appVersion', device?.appVersion === '1.0.0', device?.appVersion);
 
-  console.log('\n[4] Heartbeat khong co token bi tu choi');
+  console.log('\n[4] Heartbeat không có token bị từ chối');
   const noAuth = await call(`/player/device/${deviceId}/heartbeat`, {
     body: { appVersion: '1.0.0' },
   });
-  check('tra ve 401', noAuth.status === 401, `status ${noAuth.status}`);
+  check('Trả về 401', noAuth.status === 401, `status ${noAuth.status}`);
 
-  console.log('\n[5] Admin gui lenh, player nhan va ack');
+  console.log('\n[5] Admin gửi lệnh, player nhận và ack');
   const sent = await call('/admin/device/send-command', {
     token: adminToken,
     body: {
@@ -142,29 +136,29 @@ async function main() {
       payloadJson: JSON.stringify({ volume: 60 }),
     },
   });
-  check('gui lenh thanh cong', sent.status === 200, JSON.stringify(sent.body).slice(0, 200));
+  check('gửi lệnh thành công', sent.status === 200, JSON.stringify(sent.body).slice(0, 200));
 
   const polled = await call(`/player/device/${deviceId}/commands`, {
     method: 'GET',
     token: deviceToken,
   });
   const command = polled.body?.data?.[0];
-  check('player nhan duoc lenh', command?.commandType === 'VOLUME_SET');
-  check('payload den nguyen ven', command?.payloadJson?.volume === 60, JSON.stringify(command?.payloadJson));
+  check('player nhận được lệnh', command?.commandType === 'VOLUME_SET');
+  check('payload đến nguyên vẹn', command?.payloadJson?.volume === 60, JSON.stringify(command?.payloadJson));
 
   const polledAgain = await call(`/player/device/${deviceId}/commands`, {
     method: 'GET',
     token: deviceToken,
   });
-  check('lenh khong bi gui lap', (polledAgain.body?.data?.length ?? 0) === 0);
+  check('lệnh không bị gửi lặp', (polledAgain.body?.data?.length ?? 0) === 0);
 
   const acked = await call(`/player/device/commands/${command?.id}/ack`, {
     token: deviceToken,
     body: { status: 'ACKED' },
   });
-  check('ack thanh cong', acked.status === 200 && acked.body?.data?.status === 'ACKED');
+  check('ack thành công', acked.status === 200 && acked.body?.data?.status === 'ACKED');
 
-  console.log('\n[6] POWER_ON bao FAILED kem ly do thay vi gia vo thanh cong');
+  console.log('\n[6] POWER_ON báo FAILED kèm lý do thay vì giả vờ thành công');
   const powerOn = await call('/admin/device/send-command', {
     token: adminToken,
     body: { deviceId, commandType: 'POWER_ON' },
@@ -174,24 +168,24 @@ async function main() {
     token: deviceToken,
     body: {
       status: 'FAILED',
-      failedReason: 'Thiet bi dang tat khong the tu bat, can Wake-on-LAN',
+      failedReason: 'Thiết bị đang tắt không thể tự bật, cần Wake-on-LAN',
     },
   });
-  check('server luu ly do that bai', !!failAck.body?.data?.failedReason);
+  check('server lưu lý do thất bại', !!failAck.body?.data?.failedReason);
 
-  console.log('\n[7] Hoi ban cap nhat bang JWT thiet bi');
+  console.log('\n[7] ỏi bản cập nhật bằng JWT thiết bị');
   const update = await call(
     '/player/app-update/check?platform=WINDOWS&arch=x64&version=1.0.0',
     { method: 'GET', token: deviceToken },
   );
-  check('endpoint tra ve 200', update.status === 200, `status ${update.status}`);
+  check('endpoint trả về 200', update.status === 200, `status ${update.status}`);
   check(
-    'chua co ban phat hanh thi hasUpdate = false',
+    'chưa có bản phát hành thì hasUpdate = false',
     update.body?.hasUpdate === false,
     JSON.stringify(update.body),
   );
 
-  console.log('\n[8] Bao cao proof-of-play');
+  console.log('\n[8] Báo cáo proof-of-play');
   const medias = await call('/admin/media/pagination', {
     token: adminToken,
     body: { where: { isDeleted: false }, skip: 0, take: 1 },
@@ -199,7 +193,7 @@ async function main() {
   const mediaId = medias.body?.data?.[0]?.id;
 
   if (!mediaId) {
-    console.log('  SKIP chua co media nao trong he thong');
+    console.log('  SKIP chưa có media nào trong hệ thống, không thể thử proof-of-play');
   } else {
     const pop = await call('/player/device/proof-of-play', {
       token: deviceToken,
@@ -211,7 +205,7 @@ async function main() {
       },
     });
     check(
-      'API nhan proof-of-play',
+      'API nhận proof-of-play',
       pop.status === 200,
       `status ${pop.status} ${JSON.stringify(pop.body).slice(0, 160)}`,
     );
@@ -225,21 +219,21 @@ async function main() {
         status: 'COMPLETED',
       },
     });
-    check('tu choi status khong hop le', badStatus.status === 400, `status ${badStatus.status}`);
+    check('Từ chối status không hợp lệ', badStatus.status === 400, `status ${badStatus.status}`);
   }
 
-  console.log('\n[9] Don thiet bi thu nghiem');
+  console.log('\n[9] Dừng thiết bị thử nghiệm');
   const removed = await call('/admin/device/toggle-status', {
     token: adminToken,
     body: { id: deviceId },
   });
-  check('vo hieu hoa thiet bi thu nghiem', removed.status === 200, `status ${removed.status}`);
+  check('Vô hiệu hóa thiết bị thử nghiệm', removed.status === 200, `status ${removed.status}`);
 
-  console.log(`\n=== ${passed} dat / ${failed} loi ===`);
+  console.log(`\n=== ${passed} đạt / ${failed} lỗi ===`);
   process.exit(failed === 0 ? 0 : 1);
 }
 
 main().catch((err) => {
-  console.error('\nScript that bai:', err.message);
+  console.error('\nScript thất bại:', err.message);
   process.exit(1);
 });

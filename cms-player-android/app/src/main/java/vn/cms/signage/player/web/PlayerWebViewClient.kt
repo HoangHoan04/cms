@@ -10,11 +10,7 @@ import androidx.webkit.WebViewAssetLoader
 import vn.cms.signage.player.media.MediaCache
 import vn.cms.signage.player.media.RangeResponse
 
-/**
- * Giao diện web được phục vụ qua https://appassets.androidplatform.net thay vì
- * file:// để trang có origin thật, nhờ đó localStorage và IndexedDB không bị
- * WebView xoá và token ghép nối vẫn còn sau khi khởi động lại.
- */
+
 class PlayerWebViewClient(
     private val assetLoader: WebViewAssetLoader,
     private val mediaCache: MediaCache,
@@ -57,7 +53,6 @@ class PlayerWebViewClient(
     ): Boolean {
         Log.e("PlayerWebView", "Tiến trình hiển thị đã chết, đang dựng lại WebView")
         onRenderProcessLost()
-        // Trả true để hệ thống không giết luôn cả tiến trình app
         return true
     }
 }

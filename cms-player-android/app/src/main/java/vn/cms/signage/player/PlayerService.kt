@@ -13,10 +13,7 @@ import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 
-/**
- * Giữ tiến trình sống khi hệ thống dọn bộ nhớ. Không có foreground service, box
- * đời thấp sẽ giết trình phát sau vài giờ và màn hình đứng im.
- */
+
 class PlayerService : Service() {
 
     companion object {
@@ -42,7 +39,6 @@ class PlayerService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // START_STICKY để hệ thống dựng lại service sau khi thu hồi bộ nhớ
         return START_STICKY
     }
 

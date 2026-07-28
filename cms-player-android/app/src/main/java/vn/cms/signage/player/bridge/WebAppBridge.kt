@@ -14,14 +14,6 @@ import vn.cms.signage.player.system.SystemActions
 import vn.cms.signage.player.web.Screenshotter
 import java.util.concurrent.Executors
 
-/**
- * Cầu nối duy nhất giữa tầng web và Android.
- *
- * Các hàm đọc thông tin chạy đồng bộ vì rất nhanh. Mọi việc nặng (tải media,
- * chụp màn hình, cài bản cập nhật) đi qua `invoke` và trả kết quả bất đồng bộ
- * bằng cách gọi ngược `window.__cmsNativeResolve`, vì @JavascriptInterface
- * không truyền được Promise.
- */
 class WebAppBridge(
     private val activity: Activity,
     private val webView: WebView,

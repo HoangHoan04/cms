@@ -12,14 +12,13 @@ function ensureLogFile() {
   ready = true;
 }
 
-/** Giữ lại đúng một bản trước đó, tránh log ăn hết ổ của box dung lượng nhỏ. */
 function rotateIfNeeded() {
   try {
     if (statSync(getLogPath()).size > MAX_LOG_BYTES) {
       renameSync(getLogPath(), `${getLogPath()}.1`);
     }
   } catch {
-    // Chưa có file log thì không cần xoay vòng
+    //! Chưa có file log thì không cần xoay vòng
   }
 }
 
@@ -32,14 +31,10 @@ export function writeLog(level: string, message: string) {
     rotateIfNeeded();
     appendFileSync(getLogPath(), line, "utf8");
   } catch {
-    // Không ghi được log thì cũng không được làm sập trình phát
+    //! Không ghi được log thì cũng không được làm sập trình phát
   }
 }
 
-/**
- * Thiết bị ngoài hiện trường không mở được DevTools, nên toàn bộ log của tầng
- * web phải được gom về cùng file log với tiến trình chính.
- */
 export function installConsoleBridge() {
   const levels = ["log", "info", "warn", "error"] as const;
 
