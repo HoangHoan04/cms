@@ -1,9 +1,9 @@
 import { net } from "electron";
 import { createWriteStream } from "node:fs";
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { extname, join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { extname, join } from "node:path";
 import { MEDIA_HOST, MEDIA_SCHEME, getMediaDir } from "./paths";
 
 export interface MediaRef {
@@ -51,7 +51,6 @@ async function readIndex(): Promise<MediaIndex> {
   return indexCache;
 }
 
-/** Ghi tuần tự để nhiều lượt tải song song không đè mất mục lục của nhau. */
 function persistIndex(): Promise<void> {
   writeQueue = writeQueue.then(async () => {
     const dir = await ensureMediaDir();
@@ -78,7 +77,9 @@ function fileNameFor(media: MediaRef): string {
   return `${media.id}${extension}`;
 }
 
-export async function lookupMedia(media: MediaRef): Promise<CachedMedia | null> {
+export async function lookupMedia(
+  media: MediaRef,
+): Promise<CachedMedia | null> {
   const index = await readIndex();
   const entry = index[media.id];
   if (!entry) return null;
@@ -86,7 +87,6 @@ export async function lookupMedia(media: MediaRef): Promise<CachedMedia | null> 
   try {
     await stat(join(getMediaDir(), entry.file));
   } catch {
-    // Mục lục còn nhưng file đã mất, coi như chưa có cache
     delete index[media.id];
     await persistIndex();
     return null;
@@ -109,7 +109,6 @@ export async function downloadMedia(media: MediaRef): Promise<string> {
     throw new Error(`Tải media thất bại: HTTP ${response.status}`);
   }
 
-  // Ghi ra file tạm rồi mới đổi tên, tránh để lại file hỏng khi mất điện giữa chừng
   await pipeline(
     Readable.fromWeb(response.body as never),
     createWriteStream(tempPath),

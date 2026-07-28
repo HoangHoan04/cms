@@ -7,7 +7,6 @@ export interface RuntimeConfigPayload {
   settingsPin?: string;
 }
 
-/** Ghi cấu hình ra userData để tồn tại sau khi xóa cache trình duyệt nhúng. */
 export async function saveRuntimeConfigFile(
   payload: RuntimeConfigPayload,
 ): Promise<void> {

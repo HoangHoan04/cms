@@ -5,7 +5,6 @@ import { join } from "node:path";
 
 const FILE_NAME = "install-id.json";
 
-/** Mỗi lần cài trên một máy có ID riêng — credentials chỉ hợp lệ trên máy đó. */
 export function getOrCreateInstallId(): string {
   const path = join(app.getPath("userData"), FILE_NAME);
   try {
@@ -13,7 +12,7 @@ export function getOrCreateInstallId(): string {
     const parsed = JSON.parse(raw) as { installId?: string };
     if (parsed.installId) return parsed.installId;
   } catch {
-    // Chưa có file — tạo mới ở lần chạy đầu trên máy này
+    //! Chưa có file — tạo mới ở lần chạy đầu trên máy này
   }
 
   const installId = randomUUID();

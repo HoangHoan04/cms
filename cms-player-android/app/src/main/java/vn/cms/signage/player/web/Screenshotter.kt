@@ -13,10 +13,7 @@ import java.io.ByteArrayOutputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-/**
- * Video phát bằng SurfaceView không xuất hiện khi vẽ lại View bằng Canvas, nên
- * phải dùng PixelCopy để chụp đúng nội dung đang hiển thị trên màn hình.
- */
+
 object Screenshotter {
 
     fun capture(activity: Activity, view: View): String {

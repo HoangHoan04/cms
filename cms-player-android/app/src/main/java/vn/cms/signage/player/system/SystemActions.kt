@@ -21,7 +21,6 @@ object SystemActions {
             return
         }
 
-        // Box đã root vẫn khởi động lại được, còn lại thì báo lỗi rõ ràng
         if (runShellCommand("reboot")) return
 
         throw IllegalStateException(
@@ -32,7 +31,6 @@ object SystemActions {
     fun powerOff() {
         if (runShellCommand("reboot -p")) return
 
-        // Không có API công khai nào cho phép app thường tắt nguồn thiết bị
         throw IllegalStateException(
             "Android không cho phép ứng dụng tắt nguồn thiết bị, cần box có quyền root hoặc bộ hẹn giờ nguồn",
         )

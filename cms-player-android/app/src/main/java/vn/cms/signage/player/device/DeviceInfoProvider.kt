@@ -9,20 +9,13 @@ import android.view.WindowManager
 import java.net.NetworkInterface
 import java.util.Locale
 
-/**
- * Trả về thông tin nhận dạng thật của box, thay cho MAC giả sinh từ UUID mà
- * tầng web dùng khi chạy trong trình duyệt.
- */
+
 class DeviceInfoProvider(private val context: Context) {
 
     companion object {
         private val PREFERRED_INTERFACES = listOf("eth0", "wlan0", "eth1", "wlan1")
     }
 
-    /**
-     * Từ Android 6 trở đi WifiManager không trả MAC thật nữa, nên phải đọc trực
-     * tiếp từ danh sách card mạng. Ưu tiên eth0 vì box thường cắm dây.
-     */
     fun macAddress(): String? {
         val interfaces = runCatching {
             NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
@@ -54,7 +47,6 @@ class DeviceInfoProvider(private val context: Context) {
 
         if (!fromBuild.isNullOrBlank() && fromBuild != Build.UNKNOWN) return fromBuild
 
-        // Không có quyền đọc serial thật thì ANDROID_ID vẫn ổn định theo máy
         return Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
             ?: ""
     }
@@ -69,7 +61,6 @@ class DeviceInfoProvider(private val context: Context) {
 
     fun sdkVersion(): String = Build.VERSION.SDK_INT.toString()
 
-    /** Máy chủ cần biết ABI để trả đúng APK khi có nhiều bản theo kiến trúc. */
     fun abi(): String = Build.SUPPORTED_ABIS?.firstOrNull().orEmpty()
 
     fun screenName(): String {

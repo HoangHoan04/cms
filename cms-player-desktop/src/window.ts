@@ -28,7 +28,6 @@ export function relaunchApp() {
   app.exit(0);
 }
 
-/** Đưa nội dung lên lại sau khi tiến trình hiển thị chết hoặc treo. */
 function attachWatchdog(window: BrowserWindow) {
   const reload = (reason: string) => {
     console.error(`[watchdog] Khôi phục trình phát: ${reason}`);
@@ -38,9 +37,10 @@ function attachWatchdog(window: BrowserWindow) {
   window.webContents.on("render-process-gone", (_event, details) =>
     reload(`tiến trình hiển thị dừng (${details.reason})`),
   );
-  window.webContents.on("unresponsive", () => reload("giao diện không phản hồi"));
+  window.webContents.on("unresponsive", () =>
+    reload("giao diện không phản hồi"),
+  );
   window.webContents.on("did-fail-load", (_e, code, description, url) => {
-    // Lỗi -3 là do chính ta huỷ điều hướng, không phải sự cố
     if (code === -3) return;
     console.error(`[watchdog] Nạp thất bại ${url}: ${description} (${code})`);
     setTimeout(() => !window.isDestroyed() && window.reload(), 5000);
@@ -51,11 +51,15 @@ function attachWatchdog(window: BrowserWindow) {
   );
 }
 
-/** Gom log của tầng web về cùng file log, vì thiết bị hiện trường không mở DevTools được. */
 function forwardRendererConsole(window: BrowserWindow) {
   window.webContents.on("console-message", (...args: unknown[]) => {
     const details = args[1] as
-      | { level?: string; message?: string; lineNumber?: number; sourceId?: string }
+      | {
+          level?: string;
+          message?: string;
+          lineNumber?: number;
+          sourceId?: string;
+        }
       | undefined;
 
     if (details && typeof details === "object" && "message" in details) {
@@ -66,12 +70,13 @@ function forwardRendererConsole(window: BrowserWindow) {
       return;
     }
 
-    // Phiên bản Electron cũ dùng dạng (event, level, message, line, sourceId)
     writeLog("INFO", `[renderer] ${String(args[2] ?? "")}`);
   });
 }
 
-function parseDailyRestart(value: string | null): { hour: number; minute: number } | null {
+function parseDailyRestart(
+  value: string | null,
+): { hour: number; minute: number } | null {
   if (!value) return null;
   const match = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
   if (!match) return null;
@@ -82,10 +87,6 @@ function parseDailyRestart(value: string | null): { hour: number; minute: number
   return { hour, minute };
 }
 
-/**
- * Khởi động lại định kỳ vào giờ vắng khách để dọn rò rỉ bộ nhớ tích tụ sau
- * nhiều ngày phát liên tục.
- */
 function scheduleDailyRestart(value: string | null) {
   const target = parseDailyRestart(value);
   if (!target) return;
@@ -102,7 +103,6 @@ function scheduleDailyRestart(value: string | null) {
 }
 
 function registerExitShortcut() {
-  // Tổ hợp hiếm gặp để người xem không vô tình thoát khỏi chế độ toàn màn hình
   globalShortcut.register("Control+Alt+Shift+Q", () => {
     allowQuit();
     app.quit();
@@ -125,7 +125,6 @@ export function createMainWindow(): BrowserWindow {
       nodeIntegration: false,
       sandbox: false,
       devTools: config.devTools,
-      // Signage phải phát được ngay khi bật máy, không có ai bấm nút play
       autoplayPolicy: "no-user-gesture-required",
       backgroundThrottling: false,
     },
@@ -146,7 +145,6 @@ export function createMainWindow(): BrowserWindow {
     }
   });
 
-  // Nội dung HTML5 không được phép mở cửa sổ mới hay điều hướng ra ngoài
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", (event, url) => {
     if (!url.startsWith(APP_ORIGIN)) event.preventDefault();

@@ -88,7 +88,6 @@ class MainActivity : AppCompatActivity() {
             domStorageEnabled = true
             @Suppress("DEPRECATION")
             databaseEnabled = true
-            // Bắt buộc, nếu không video sẽ đứng chờ một cú chạm không bao giờ có
             mediaPlaybackRequiresUserGesture = false
             loadWithOverviewMode = true
             useWideViewPort = true
@@ -123,8 +122,6 @@ class MainActivity : AppCompatActivity() {
                 deviceInfo = DeviceInfoProvider(applicationContext),
                 metrics = PlayerApplication.metrics,
                 mediaCache = mediaCache,
-                // Nạp lại trang là đủ để áp cấu hình mới, an toàn hơn giết tiến
-                // trình vì màn hình quảng cáo không được phép tối dù chỉ vài giây
                 onRestartRequested = { runOnUiThread { view.reload() } },
             ),
             WebAppBridge.JS_NAME,
@@ -166,7 +163,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Khoá người xem trong app; chỉ hoạt động khi box được đặt làm device owner. */
     private fun enterLockTaskIfOwner() {
         if (!DeviceOwner.isDeviceOwner(this)) return
         runCatching {
@@ -178,10 +174,7 @@ class MainActivity : AppCompatActivity() {
         }.onFailure { Log.w(TAG, "Không vào được chế độ khoá tác vụ", it) }
     }
 
-    /**
-     * Nút Back không được phép thoát trình phát. Bấm liên tiếp 5 lần là lối vào
-     * màn hình cấu hình cho kỹ thuật viên dùng điều khiển TV, vốn không có bàn phím.
-     */
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode != KeyEvent.KEYCODE_BACK) return super.onKeyDown(keyCode, event)
 

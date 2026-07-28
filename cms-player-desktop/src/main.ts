@@ -4,7 +4,10 @@ import { configureAutoStart } from "./autostart";
 import { getDesktopConfig } from "./desktopConfig";
 import { registerIpcHandlers } from "./ipc";
 import { installConsoleBridge, writeLog } from "./logger";
-import { registerPrivilegedSchemes, registerProtocolHandlers } from "./protocols";
+import {
+  registerPrivilegedSchemes,
+  registerProtocolHandlers,
+} from "./protocols";
 import {
   allowQuit,
   createMainWindow,
@@ -12,7 +15,6 @@ import {
   getMainWindow,
 } from "./window";
 
-// Mặc định Electron dùng %AppData% (Roaming) — có thể sync/copy sang máy khác.
 if (process.platform === "win32") {
   app.setPath(
     "userData",
@@ -22,7 +24,6 @@ if (process.platform === "win32") {
 
 registerPrivilegedSchemes();
 
-// Hai bản chạy song song sẽ tranh nhau cache media và cùng gửi heartbeat trùng
 const hasLock = app.requestSingleInstanceLock();
 if (!hasLock) {
   allowQuit();
@@ -35,7 +36,6 @@ if (!hasLock) {
     window.focus();
   });
 
-  // Box giá rẻ thường không có GPU đủ tốt cho hợp thành, nhưng vẫn giải mã video được
   app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
   app.commandLine.appendSwitch("disable-features", "HardwareMediaKeyHandling");
 

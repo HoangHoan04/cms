@@ -6,16 +6,11 @@ import android.webkit.WebResourceResponse
 import androidx.webkit.WebViewAssetLoader
 import java.io.IOException
 
-/**
- * Phục vụ bản build của cms-player nằm trong `assets/www`. Đặt ở gốc đường dẫn
- * để các URL tuyệt đối kiểu /favicon.png trong trang vẫn hoạt động.
- */
 class WwwAssetPathHandler(private val context: Context) : WebViewAssetLoader.PathHandler {
 
     override fun handle(path: String): WebResourceResponse? {
         val clean = path.trimStart('/').ifEmpty { "index.html" }
 
-        // Chặn đường dẫn leo ra ngoài thư mục www
         if (clean.contains("..")) return null
 
         return try {
@@ -39,7 +34,6 @@ class WwwAssetPathHandler(private val context: Context) : WebViewAssetLoader.Pat
         extensionOf(path) in setOf("html", "js", "mjs", "css", "json", "svg", "txt")
 
     private fun mimeTypeOf(path: String): String = when (val extension = extensionOf(path)) {
-        // WebView từ chối script module nếu MIME không phải kiểu JavaScript
         "js", "mjs" -> "text/javascript"
         "css" -> "text/css"
         "html" -> "text/html"

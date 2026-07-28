@@ -23,10 +23,6 @@ function enableLinuxAutostart(): void {
   writeFileSync(join(dir, LINUX_DESKTOP_FILE), entry, "utf8");
 }
 
-/**
- * Màn hình quảng cáo phải tự lên nội dung sau khi mất điện, không ai bấm chuột
- * tại chỗ. Đăng ký ở phiên đăng nhập nên máy cần bật tự đăng nhập kèm theo.
- */
 export function configureAutoStart(enabled: boolean): void {
   try {
     if (process.platform === "linux") {
