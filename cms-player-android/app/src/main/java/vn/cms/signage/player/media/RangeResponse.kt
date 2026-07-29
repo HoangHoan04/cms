@@ -38,6 +38,8 @@ object RangeResponse {
                     "Accept-Ranges" to "bytes",
                     "Content-Length" to size.toString(),
                     "Cache-Control" to "no-cache",
+                    "Access-Control-Allow-Origin" to "*",
+                    "Access-Control-Allow-Headers" to "*",
                 ),
                 file.inputStream(),
             )
@@ -52,7 +54,11 @@ object RangeResponse {
                 null,
                 416,
                 "Requested Range Not Satisfiable",
-                mapOf("Content-Range" to "bytes */$size"),
+                mapOf(
+                    "Content-Range" to "bytes */$size",
+                    "Access-Control-Allow-Origin" to "*",
+                    "Access-Control-Allow-Headers" to "*",
+                ),
                 null,
             )
         }
@@ -68,6 +74,8 @@ object RangeResponse {
                 "Content-Length" to length.toString(),
                 "Content-Range" to "bytes $start-$end/$size",
                 "Cache-Control" to "no-cache",
+                "Access-Control-Allow-Origin" to "*",
+                "Access-Control-Allow-Headers" to "*",
             ),
             BoundedFileStream(file, start, length),
         )

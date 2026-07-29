@@ -2,6 +2,7 @@
 cms-admin/
 cms-api/
 cms-player/
+docs/
 
 # Dependencies
 node_modules/

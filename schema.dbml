@@ -250,16 +250,8 @@ Table devices {
   screenConfig jsonb
   isSupported boolean [not null, default: true]
   timezone varchar(50)
-  remoteServerUrl varchar(255)
-  sharingEnabled boolean [not null, default: false]
-  bandwidthLimitMbps int
-  commercialLicenseKey varchar(255)
-  cmsTransferEnabled boolean [not null, default: false]
-  isMobile boolean [not null, default: false]
   isOutdoor boolean [not null, default: false]
   customId varchar(100)
-  costPerPlay decimal(12,4)
-  displaysPerPlay int
   osVersion varchar(50)
   osSdk varchar(50)
   manufacturer varchar(100)
@@ -472,7 +464,7 @@ Table playlist_targets {
   endDate timestamptz [not null]
   recurrenceType varchar(20) [not null, default: 'NONE']
   recurrenceInterval int
-  recurrenceDaysOfWeek varchar(20) [note: 'VD "1,2,3,4,5"']
+  recurrenceDaysOfWeek varchar(20) [note: 'VD "T2,T3,T4,T5,T6,T7,CN"']
   recurrenceEndDate timestamptz
   priority int [not null, default: 1]
   isActive boolean [not null, default: true]
