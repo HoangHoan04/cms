@@ -13,4 +13,6 @@ foreach ($var in @(
 Set-Location (Join-Path $PSScriptRoot "..")
 npm run build
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$env:CSC_LINK = ""
+$env:USE_WINE = "false"
 npx electron-builder --win --x64 @args

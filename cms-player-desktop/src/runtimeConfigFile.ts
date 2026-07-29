@@ -7,12 +7,20 @@ export interface RuntimeConfigPayload {
   settingsPin?: string;
 }
 
+/** Đảm bảo URL luôn kết thúc bằng /api, không bao giờ lưu URL thô vào file */
+function normalizeApiUrl(url: string): string {
+  const trimmed = url.trim().replace(/\/+$/, "");
+  if (!trimmed) return trimmed;
+  if (/\/api$/i.test(trimmed)) return trimmed;
+  return `${trimmed}/api`;
+}
+
 export async function saveRuntimeConfigFile(
   payload: RuntimeConfigPayload,
 ): Promise<void> {
   const path = getRuntimeConfigOverridePath();
   const body = {
-    apiBaseUrl: payload.apiBaseUrl.replace(/\/+$/, ""),
+    apiBaseUrl: normalizeApiUrl(payload.apiBaseUrl),
     ...(payload.deviceLabel ? { deviceLabel: payload.deviceLabel } : {}),
     ...(payload.settingsPin ? { settingsPin: payload.settingsPin } : {}),
   };
