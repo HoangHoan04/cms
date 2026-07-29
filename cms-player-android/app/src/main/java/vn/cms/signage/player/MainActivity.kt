@@ -32,6 +32,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val TAG = "MainActivity"
         private const val START_URL = "https://appassets.androidplatform.net/index.html"
+        private const val DEV_URL = "http://10.0.2.2:3010" 
         private const val SETTINGS_BACK_PRESSES = 5
         private const val SETTINGS_WINDOW_MS = 3000L
     }
@@ -128,7 +129,7 @@ class MainActivity : AppCompatActivity() {
         )
 
         container.addView(view)
-        view.loadUrl(START_URL)
+        view.loadUrl(if (BuildConfig.DEBUG) DEV_URL else START_URL)
         webView = view
     }
 
