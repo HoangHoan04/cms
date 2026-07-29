@@ -14,12 +14,15 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 
 
+import android.util.Log
+
 class PlayerService : Service() {
 
     companion object {
         private const val CHANNEL_ID = "cms-player-runtime"
         private const val NOTIFICATION_ID = 1001
         private const val WAKE_LOCK_TAG = "CmsPlayer::Runtime"
+        private const val TAG = "PlayerService"
 
         fun start(context: Context) {
             val intent = Intent(context, PlayerService::class.java)
@@ -36,6 +39,13 @@ class PlayerService : Service() {
         createChannel()
         startForeground(NOTIFICATION_ID, buildNotification())
         acquireWakeLock()
+
+        val launch = Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        runCatching { startActivity(launch) }
+            .onFailure { Log.e(TAG, "Không thể tự khởi động MainActivity từ Service", it) }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

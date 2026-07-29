@@ -39,8 +39,12 @@ class PlayerWebViewClient(
             return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), null)
         }
 
+        val rangeHeader = request.requestHeaders.entries
+            .firstOrNull { it.key.equals("range", ignoreCase = true) }
+            ?.value
+
         return runCatching {
-            RangeResponse.build(file, request.requestHeaders["Range"])
+            RangeResponse.build(file, rangeHeader)
         }.getOrElse {
             Log.e("PlayerWebView", "Lỗi phục vụ media $fileName", it)
             null
