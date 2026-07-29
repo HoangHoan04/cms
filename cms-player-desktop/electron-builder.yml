@@ -33,6 +33,7 @@ win:
   artifactName: CMS-Player-Setup-${version}-${arch}.${ext}
   signAndEditExecutable: false
   verifyUpdateCodeSignature: false
+  forceCodeSigning: false
 
 nsis:
   oneClick: false
