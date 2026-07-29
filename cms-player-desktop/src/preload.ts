@@ -31,7 +31,7 @@ const bridge = {
   restartApp: () => ipcRenderer.invoke(IPC.restartApp),
 
   setApiBaseUrl: (url: string) => ipcRenderer.invoke(IPC.setApiBaseUrl, url),
-  saveRuntimeConfig: (payload: { apiBaseUrl: string; deviceLabel?: string }) =>
+  saveRuntimeConfig: (payload: { apiBaseUrl: string; deviceName?: string }) =>
     ipcRenderer.invoke(IPC.saveRuntimeConfig, payload),
 };
 

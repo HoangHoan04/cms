@@ -3,11 +3,10 @@ import { getRuntimeConfigOverridePath } from "./paths";
 
 export interface RuntimeConfigPayload {
   apiBaseUrl: string;
-  deviceLabel?: string;
+  deviceName?: string;
   settingsPin?: string;
 }
 
-/** Đảm bảo URL luôn kết thúc bằng /api, không bao giờ lưu URL thô vào file */
 function normalizeApiUrl(url: string): string {
   const trimmed = url.trim().replace(/\/+$/, "");
   if (!trimmed) return trimmed;
@@ -21,7 +20,7 @@ export async function saveRuntimeConfigFile(
   const path = getRuntimeConfigOverridePath();
   const body = {
     apiBaseUrl: normalizeApiUrl(payload.apiBaseUrl),
-    ...(payload.deviceLabel ? { deviceLabel: payload.deviceLabel } : {}),
+    ...(payload.deviceName ? { deviceName: payload.deviceName } : {}),
     ...(payload.settingsPin ? { settingsPin: payload.settingsPin } : {}),
   };
   await writeFile(path, `${JSON.stringify(body, null, 2)}\n`, "utf8");
