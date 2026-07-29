@@ -70,7 +70,7 @@ export function registerIpcHandlers() {
 
   ipcMain.handle(
     IPC.saveRuntimeConfig,
-    (_event, payload: { apiBaseUrl: string; deviceLabel?: string }) =>
+    (_event, payload: { apiBaseUrl: string; deviceName?: string }) =>
       saveRuntimeConfigFile(payload),
   );
 }
