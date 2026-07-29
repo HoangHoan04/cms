@@ -131,12 +131,17 @@ class MainActivity : AppCompatActivity() {
         container.addView(view)
         view.loadUrl(if (BuildConfig.DEBUG) DEV_URL else START_URL)
         webView = view
+
+        view.isFocusable = true
+        view.isFocusableInTouchMode = true
+        view.requestFocus()
     }
 
     override fun onResume() {
         super.onResume()
         enterImmersiveMode()
         enterLockTaskIfOwner()
+        webView?.requestFocus()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
