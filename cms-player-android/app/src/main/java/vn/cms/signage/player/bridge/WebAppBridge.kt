@@ -36,6 +36,9 @@ class WebAppBridge(
     fun getAppVersion(): String = BuildConfig.VERSION_NAME
 
     @JavascriptInterface
+    fun isDebugMode(): Boolean = BuildConfig.DEBUG
+
+    @JavascriptInterface
     fun getVersionCode(): String = BuildConfig.VERSION_CODE.toString()
 
     @JavascriptInterface
