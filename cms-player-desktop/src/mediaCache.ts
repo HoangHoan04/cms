@@ -1,5 +1,5 @@
-import { createHash } from "node:crypto";
 import { net } from "electron";
+import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
@@ -30,7 +30,7 @@ interface IndexEntry {
 type MediaIndex = Record<string, IndexEntry>;
 
 const INDEX_FILE = "index.json";
-const DEFAULT_MAX_BYTES = 8 * 1024 * 1024 * 1024; // 8 GiB desktop
+const DEFAULT_MAX_BYTES = 8 * 1024 * 1024 * 1024;
 
 let indexCache: MediaIndex | null = null;
 let writeQueue: Promise<unknown> = Promise.resolve();
@@ -119,7 +119,7 @@ async function evictIfNeeded(
     try {
       await rm(join(getMediaDir(), c.entry.file), { force: true });
     } catch {
-      /* ignore */
+      //! ignore */
     }
     total -= c.entry.size || 0;
     delete index[c.id];

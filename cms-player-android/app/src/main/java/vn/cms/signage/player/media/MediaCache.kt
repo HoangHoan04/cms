@@ -18,7 +18,6 @@ class MediaCache(context: Context) {
         const val URL_PREFIX = "https://appassets.androidplatform.net$URL_PATH_PREFIX"
         private const val TAG = "MediaCache"
         private const val INDEX_FILE = "index.json"
-        /** Default disk budget for media cache (2 GiB). */
         private const val DEFAULT_MAX_BYTES = 2L * 1024 * 1024 * 1024
     }
 
@@ -78,10 +77,7 @@ class MediaCache(context: Context) {
         return sum
     }
 
-    /**
-     * Evict least-recently-accessed entries until there is room for [neededBytes].
-     * [protectMediaIds] are never deleted (current / prefetch window).
-     */
+
     private fun evictIfNeeded(neededBytes: Long, protectMediaIds: Set<String> = emptySet()) {
         var total = totalCachedBytes()
         if (total + neededBytes <= maxBytes) return
@@ -147,20 +143,20 @@ class MediaCache(context: Context) {
             .put("size", file.length())
     }
 
-    /** WebView-safe HTTPS asset URL (same domain as WebViewAssetLoader). */
     private fun toPlayableUrl(fileName: String): String =
         URL_PREFIX + android.net.Uri.encode(fileName)
 
-    /** Remove one broken cache entry so the next sync re-downloads. */
-    fun invalidate(mediaId: String) = synchronized(lock) {
-        val entry = index.optJSONObject(mediaId) ?: return
-        val fileName = entry.optString("file")
-        if (fileName.isNotBlank()) {
-            File(root, fileName).delete()
+    fun invalidate(mediaId: String) {
+        synchronized(lock) {
+            val entry = index.optJSONObject(mediaId) ?: return
+            val fileName = entry.optString("file")
+            if (fileName.isNotBlank()) {
+                File(root, fileName).delete()
+            }
+            index.remove(mediaId)
+            persistIndex()
+            Log.i(TAG, "Invalidated cache entry $mediaId")
         }
-        index.remove(mediaId)
-        persistIndex()
-        Log.i(TAG, "Invalidated cache entry $mediaId")
     }
 
     fun download(mediaId: String, sourceUrl: String, checksum: String): String {

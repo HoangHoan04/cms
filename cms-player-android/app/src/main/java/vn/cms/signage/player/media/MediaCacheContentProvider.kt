@@ -10,11 +10,6 @@ import android.util.Log
 import java.io.File
 import java.io.FileNotFoundException
 
-/**
- * Exposes cached media files via content:// for native media stacks.
- * WebView playback still uses https://appassets…/cms-media/ (same-origin friendly);
- * this provider is available for future native players / debugging.
- */
 class MediaCacheContentProvider : ContentProvider() {
 
     companion object {
