@@ -4,9 +4,11 @@ import android.content.Context
 import android.util.Log
 import org.json.JSONObject
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 
 class MediaCache(context: Context) {
@@ -16,6 +18,8 @@ class MediaCache(context: Context) {
         const val URL_PREFIX = "https://appassets.androidplatform.net$URL_PATH_PREFIX"
         private const val TAG = "MediaCache"
         private const val INDEX_FILE = "index.json"
+        /** Default disk budget for media cache (2 GiB). */
+        private const val DEFAULT_MAX_BYTES = 2L * 1024 * 1024 * 1024
     }
 
     private val root: File = File(
@@ -26,6 +30,7 @@ class MediaCache(context: Context) {
     private val indexFile = File(root, INDEX_FILE)
     private val lock = Any()
     private var index: JSONObject = readIndex()
+    private var maxBytes: Long = DEFAULT_MAX_BYTES
 
     private fun readIndex(): JSONObject = try {
         if (indexFile.exists()) JSONObject(indexFile.readText()) else JSONObject()
@@ -49,25 +54,97 @@ class MediaCache(context: Context) {
         return if (extension.isBlank() || extension.length > 5) mediaId else "$mediaId.$extension"
     }
 
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        FileInputStream(file).use { input ->
+            val buffer = ByteArray(128 * 1024)
+            while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private fun totalCachedBytes(): Long {
+        var sum = 0L
+        val keys = index.keys()
+        while (keys.hasNext()) {
+            val id = keys.next()
+            val entry = index.optJSONObject(id) ?: continue
+            sum += entry.optLong("size", 0L)
+        }
+        return sum
+    }
+
+    /**
+     * Evict least-recently-accessed entries until there is room for [neededBytes].
+     * [protectMediaIds] are never deleted (current / prefetch window).
+     */
+    private fun evictIfNeeded(neededBytes: Long, protectMediaIds: Set<String> = emptySet()) {
+        var total = totalCachedBytes()
+        if (total + neededBytes <= maxBytes) return
+
+        data class Candidate(val id: String, val lastAccess: Long, val size: Long, val file: String)
+
+        val candidates = mutableListOf<Candidate>()
+        val keys = index.keys()
+        while (keys.hasNext()) {
+            val id = keys.next()
+            if (protectMediaIds.contains(id)) continue
+            val entry = index.optJSONObject(id) ?: continue
+            candidates.add(
+                Candidate(
+                    id = id,
+                    lastAccess = entry.optLong("lastAccessedAt", entry.optLong("cachedAt", 0L)),
+                    size = entry.optLong("size", 0L),
+                    file = entry.optString("file"),
+                ),
+            )
+        }
+        candidates.sortBy { it.lastAccess }
+
+        for (c in candidates) {
+            if (total + neededBytes <= maxBytes) break
+            if (c.file.isNotBlank()) {
+                File(root, c.file).delete()
+            }
+            index.remove(c.id)
+            total -= c.size
+            Log.i(TAG, "LRU eviction: ${c.id} (${c.size} bytes)")
+        }
+        persistIndex()
+    }
+
     fun resolveFile(fileName: String): File? {
         val decoded = java.net.URLDecoder.decode(fileName, "UTF-8")
         val candidate = File(root, decoded).canonicalFile
         if (!candidate.path.startsWith(root.canonicalPath + File.separator)) return null
-        return if (candidate.isFile) candidate else null
+        return if (candidate.isFile && candidate.length() > 0L) candidate else null
     }
 
     fun lookup(mediaId: String, checksum: String): JSONObject? = synchronized(lock) {
         val entry = index.optJSONObject(mediaId) ?: return null
         val fileName = entry.optString("file")
-        if (fileName.isBlank() || !File(root, fileName).isFile) {
+        val file = if (fileName.isBlank()) null else File(root, fileName)
+        if (file == null || !file.isFile || file.length() <= 0L) {
             index.remove(mediaId)
             persistIndex()
             return null
         }
 
+        entry.put("lastAccessedAt", System.currentTimeMillis())
+        persistIndex()
+
+        val storedChecksum = entry.optString("checksum")
+        val checksumMatches =
+            checksum.isBlank() || storedChecksum.isBlank() || storedChecksum.equals(checksum, ignoreCase = true)
+
         return JSONObject()
             .put("url", URL_PREFIX + android.net.Uri.encode(fileName))
-            .put("checksumMatches", entry.optString("checksum") == checksum)
+            .put("checksumMatches", checksumMatches)
+            .put("size", file.length())
     }
 
     fun download(mediaId: String, sourceUrl: String, checksum: String): String {
@@ -77,14 +154,18 @@ class MediaCache(context: Context) {
 
         val connection = (URL(sourceUrl).openConnection() as HttpURLConnection).apply {
             connectTimeout = 30_000
-            readTimeout = 60_000
+            readTimeout = 120_000
             instanceFollowRedirects = true
         }
 
+        var etag = ""
+        var lastModified = ""
         try {
             if (connection.responseCode !in 200..299) {
                 throw IllegalStateException("Tải media thất bại: HTTP ${connection.responseCode}")
             }
+            etag = connection.getHeaderField("ETag")?.trim('"') ?: ""
+            lastModified = connection.getHeaderField("Last-Modified") ?: ""
 
             connection.inputStream.use { input ->
                 FileOutputStream(temp).use { output -> input.copyTo(output, 128 * 1024) }
@@ -93,22 +174,60 @@ class MediaCache(context: Context) {
             connection.disconnect()
         }
 
-        if (target.exists()) target.delete()
-        if (!temp.renameTo(target)) {
+        if (!temp.isFile || temp.length() <= 0L) {
             temp.delete()
-            throw IllegalStateException("Không lưu được media vào bộ nhớ thiết bị")
+            throw IllegalStateException("File tải về rỗng hoặc không tồn tại")
+        }
+
+        val expected = checksum.trim()
+        val actualSha = if (expected.isNotEmpty()) {
+            try {
+                sha256(temp)
+            } catch (e: Exception) {
+                temp.delete()
+                throw IllegalStateException("Không tính được checksum: ${e.message}")
+            }
+        } else {
+            ""
+        }
+
+        if (expected.isNotEmpty() && !actualSha.equals(expected, ignoreCase = true)) {
+            Log.e(TAG, "Checksum mismatch for $mediaId: expected=$expected actual=$actualSha")
+            temp.delete()
+            throw IllegalStateException("Checksum không khớp sau khi tải media")
+        }
+
+        val storedChecksum = when {
+            expected.isNotEmpty() -> expected
+            etag.isNotEmpty() -> "etag:$etag"
+            lastModified.isNotEmpty() -> "lm:$lastModified"
+            else -> "size:${temp.length()}"
         }
 
         synchronized(lock) {
+            evictIfNeeded(temp.length(), protectMediaIds = setOf(mediaId))
+
+            if (target.exists()) target.delete()
+            if (!temp.renameTo(target)) {
+                temp.copyTo(target, overwrite = true)
+                temp.delete()
+                if (!target.isFile) {
+                    throw IllegalStateException("Không lưu được media vào bộ nhớ thiết bị")
+                }
+            }
+
             index.put(
                 mediaId,
                 JSONObject()
                     .put("file", fileName)
-                    .put("checksum", checksum)
+                    .put("checksum", storedChecksum)
                     .put("size", target.length())
-                    .put("cachedAt", System.currentTimeMillis()),
+                    .put("sourceUrl", sourceUrl)
+                    .put("cachedAt", System.currentTimeMillis())
+                    .put("lastAccessedAt", System.currentTimeMillis()),
             )
             persistIndex()
+            Log.i(TAG, "Cached $mediaId size=${target.length()} mimeExt=${target.extension}")
         }
 
         return URL_PREFIX + android.net.Uri.encode(fileName)
@@ -118,5 +237,12 @@ class MediaCache(context: Context) {
         root.listFiles()?.forEach { it.delete() }
         index = JSONObject()
         persistIndex()
+    }
+
+    fun cacheStats(): JSONObject = synchronized(lock) {
+        JSONObject()
+            .put("entries", index.length())
+            .put("totalBytes", totalCachedBytes())
+            .put("maxBytes", maxBytes)
     }
 }

@@ -37,7 +37,7 @@ object RangeResponse {
                 mapOf(
                     "Accept-Ranges" to "bytes",
                     "Content-Length" to size.toString(),
-                    "Cache-Control" to "no-cache",
+                    "Cache-Control" to "public, max-age=31536000, immutable",
                     "Access-Control-Allow-Origin" to "*",
                     "Access-Control-Allow-Headers" to "*",
                 ),
@@ -73,7 +73,7 @@ object RangeResponse {
                 "Accept-Ranges" to "bytes",
                 "Content-Length" to length.toString(),
                 "Content-Range" to "bytes $start-$end/$size",
-                "Cache-Control" to "no-cache",
+                "Cache-Control" to "public, max-age=31536000, immutable",
                 "Access-Control-Allow-Origin" to "*",
                 "Access-Control-Allow-Headers" to "*",
             ),
