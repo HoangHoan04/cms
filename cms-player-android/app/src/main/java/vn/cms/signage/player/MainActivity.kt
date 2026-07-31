@@ -94,7 +94,8 @@ class MainActivity : AppCompatActivity() {
             useWideViewPort = true
             cacheMode = WebSettings.LOAD_DEFAULT
             allowFileAccess = false
-            allowContentAccess = false
+            // Needed if any media path uses content:// (FileProvider / MediaCacheContentProvider)
+            allowContentAccess = true
             setSupportMultipleWindows(false)
             javaScriptCanOpenWindowsAutomatically = false
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW

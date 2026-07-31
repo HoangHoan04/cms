@@ -142,9 +142,25 @@ class MediaCache(context: Context) {
             checksum.isBlank() || storedChecksum.isBlank() || storedChecksum.equals(checksum, ignoreCase = true)
 
         return JSONObject()
-            .put("url", URL_PREFIX + android.net.Uri.encode(fileName))
+            .put("url", toPlayableUrl(fileName))
             .put("checksumMatches", checksumMatches)
             .put("size", file.length())
+    }
+
+    /** WebView-safe HTTPS asset URL (same domain as WebViewAssetLoader). */
+    private fun toPlayableUrl(fileName: String): String =
+        URL_PREFIX + android.net.Uri.encode(fileName)
+
+    /** Remove one broken cache entry so the next sync re-downloads. */
+    fun invalidate(mediaId: String) = synchronized(lock) {
+        val entry = index.optJSONObject(mediaId) ?: return
+        val fileName = entry.optString("file")
+        if (fileName.isNotBlank()) {
+            File(root, fileName).delete()
+        }
+        index.remove(mediaId)
+        persistIndex()
+        Log.i(TAG, "Invalidated cache entry $mediaId")
     }
 
     fun download(mediaId: String, sourceUrl: String, checksum: String): String {
@@ -230,7 +246,7 @@ class MediaCache(context: Context) {
             Log.i(TAG, "Cached $mediaId size=${target.length()} mimeExt=${target.extension}")
         }
 
-        return URL_PREFIX + android.net.Uri.encode(fileName)
+        return toPlayableUrl(fileName)
     }
 
     fun clear() = synchronized(lock) {

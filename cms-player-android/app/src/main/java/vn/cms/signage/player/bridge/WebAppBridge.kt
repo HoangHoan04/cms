@@ -101,6 +101,11 @@ class WebAppBridge(
             ""
         }
 
+        "invalidateMedia" -> {
+            mediaCache.invalidate(args.getString("id"))
+            ""
+        }
+
         "screenshot" -> Screenshotter.capture(activity, webView)
 
         "reboot" -> {

@@ -39,16 +39,17 @@ class PlayerWebViewClient(
             return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), null)
         }
 
-        Log.d(
-            "PlayerWebView",
-            "Serve media file=$fileName size=${file.length()} mime=${RangeResponse.mimeTypeOf(file)} range=${request.requestHeaders.entries.firstOrNull { it.key.equals("range", ignoreCase = true) }?.value}",
-        )
-
         val rangeHeader = request.requestHeaders.entries
             .firstOrNull { it.key.equals("range", ignoreCase = true) }
             ?.value
 
+        Log.d(
+            "PlayerWebView",
+            "Serve media file=$fileName size=${file.length()} mime=${RangeResponse.mimeTypeOf(file)} range=$rangeHeader (Range ignored → 200 full body)",
+        )
+
         return runCatching {
+            // Always full-file 200 — see RangeResponse KDoc (WebView Range bug → PIPELINE_ERROR_READ)
             RangeResponse.build(file, rangeHeader)
         }.getOrElse {
             Log.e("PlayerWebView", "Lỗi phục vụ media $fileName size=${file.length()}", it)
