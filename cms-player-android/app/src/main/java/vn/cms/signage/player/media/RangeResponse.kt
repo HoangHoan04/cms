@@ -5,16 +5,6 @@ import android.webkit.WebResourceResponse
 import java.io.File
 
 
-/**
- * Serve cached media to WebView.
- *
- * Android WebView has a long-standing bug when Range/206 responses are returned from
- * [android.webkit.WebViewClient.shouldInterceptRequest]: it can re-apply the range
- * offset on an already-sliced body and fail near EOF with PIPELINE_ERROR_READ.
- *
- * Signage playback only needs start→end progressive play (no seek UI), so we always
- * return HTTP 200 with the full file and never emit Content-Range / 206.
- */
 object RangeResponse {
 
     fun mimeTypeOf(file: File): String {
@@ -40,7 +30,6 @@ object RangeResponse {
         val size = file.length()
         val mime = mimeTypeOf(file)
 
-        // Intentionally ignore Range — see class KDoc (WebView Range double-offset bug).
         if (!rangeHeader.isNullOrBlank()) {
             android.util.Log.d(
                 "RangeResponse",
@@ -58,7 +47,6 @@ object RangeResponse {
                 "Cache-Control" to "public, max-age=31536000, immutable",
                 "Access-Control-Allow-Origin" to "*",
                 "Access-Control-Allow-Headers" to "*",
-                // Do not advertise Accept-Ranges — discourage further Range probes.
             ),
             file.inputStream(),
         )
