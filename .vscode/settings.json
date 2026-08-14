@@ -1,0 +1,15 @@
+{
+  "search.useIgnoreFiles": false,
+  "search.useParentIgnoreFiles": false,
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/build": true,
+    "**/.gradle": true,
+    "**/release": true,
+    "**/package-lock.json": true,
+    "**/.git": true,
+    "**/app/src/main/assets/www": true,
+    "cms-player-desktop/web": true
+  }
+}

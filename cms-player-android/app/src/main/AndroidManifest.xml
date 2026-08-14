@@ -107,6 +107,6 @@
             android:name=".media.MediaCacheContentProvider"
             android:authorities="${applicationId}.mediacache"
             android:exported="false"
-            android:grantUriPermissions="false" />
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

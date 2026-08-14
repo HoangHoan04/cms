@@ -4,7 +4,6 @@ import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
 import { MEDIA_HOST, MEDIA_SCHEME, getMediaDir } from "./paths";
 
 export interface MediaRef {
@@ -86,17 +85,6 @@ function totalBytes(index: MediaIndex): number {
   return Object.values(index).reduce((sum, e) => sum + (e.size || 0), 0);
 }
 
-async function sha256File(path: string): Promise<string> {
-  const hash = createHash("sha256");
-  await new Promise<void>((resolve, reject) => {
-    const stream = createReadStream(path);
-    stream.on("data", (chunk) => hash.update(chunk));
-    stream.on("error", reject);
-    stream.on("end", () => resolve());
-  });
-  return hash.digest("hex");
-}
-
 async function evictIfNeeded(
   index: MediaIndex,
   neededBytes: number,
@@ -163,18 +151,55 @@ export async function downloadMedia(media: MediaRef): Promise<string> {
   const finalPath = join(dir, fileName);
   const tempPath = `${finalPath}.part`;
 
-  const response = await net.fetch(media.url);
+  let existing = 0;
+  try {
+    existing = (await stat(tempPath)).size;
+  } catch {
+    existing = 0;
+  }
+
+  const headers: Record<string, string> = {};
+  if (existing > 0) headers.Range = `bytes=${existing}-`;
+
+  const response = await net.fetch(media.url, { headers });
   if (!response.ok || !response.body) {
     throw new Error(`Tải media thất bại: HTTP ${response.status}`);
   }
 
+  const resumed = existing > 0 && response.status === 206;
+  if (existing > 0 && response.status === 200) {
+    await rm(tempPath, { force: true });
+    existing = 0;
+  }
+
   const etag = response.headers.get("etag")?.replaceAll('"', "") ?? "";
   const lastModified = response.headers.get("last-modified") ?? "";
+  const hash = createHash("sha256");
 
-  await pipeline(
-    Readable.fromWeb(response.body as never),
-    createWriteStream(tempPath),
-  );
+  if (resumed) {
+    await new Promise<void>((resolve, reject) => {
+      const stream = createReadStream(tempPath);
+      stream.on("data", (chunk) => hash.update(chunk));
+      stream.on("error", reject);
+      stream.on("end", () => resolve());
+    });
+  }
+
+  const out = createWriteStream(tempPath, { flags: resumed ? "a" : "w" });
+  const body = Readable.fromWeb(response.body as never);
+  await new Promise<void>((resolve, reject) => {
+    body.on("data", (chunk: Buffer) => {
+      hash.update(chunk);
+      if (!out.write(chunk)) body.pause();
+    });
+    out.on("drain", () => body.resume());
+    body.on("error", reject);
+    out.on("error", reject);
+    body.on("end", () => {
+      out.end();
+    });
+    out.on("finish", () => resolve());
+  });
 
   const tempInfo = await stat(tempPath);
   if (tempInfo.size <= 0) {
@@ -182,13 +207,11 @@ export async function downloadMedia(media: MediaRef): Promise<string> {
     throw new Error("File tải về rỗng");
   }
 
+  const actual = hash.digest("hex");
   const expected = (media.checksum || "").trim();
-  if (expected) {
-    const actual = await sha256File(tempPath);
-    if (actual.toLowerCase() !== expected.toLowerCase()) {
-      await rm(tempPath, { force: true });
-      throw new Error("Checksum không khớp sau khi tải media");
-    }
+  if (expected && actual.toLowerCase() !== expected.toLowerCase()) {
+    await rm(tempPath, { force: true });
+    throw new Error("Checksum không khớp sau khi tải media");
   }
 
   const storedChecksum = expected
@@ -217,6 +240,19 @@ export async function downloadMedia(media: MediaRef): Promise<string> {
   await persistIndex();
 
   return toMediaUrl(fileName);
+}
+
+export async function invalidateMedia(mediaId: string): Promise<void> {
+  const index = await readIndex();
+  const entry = index[mediaId];
+  if (!entry) return;
+  try {
+    await rm(join(getMediaDir(), entry.file), { force: true });
+  } catch {
+    //! ignore
+  }
+  delete index[mediaId];
+  await persistIndex();
 }
 
 export async function clearMediaCache(): Promise<void> {

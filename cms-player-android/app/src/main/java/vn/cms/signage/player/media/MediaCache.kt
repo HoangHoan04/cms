@@ -21,6 +21,8 @@ class MediaCache(context: Context) {
         private const val DEFAULT_MAX_BYTES = 2L * 1024 * 1024 * 1024
     }
 
+    private val appPackageName: String = context.packageName
+
     private val root: File = File(
         context.getExternalFilesDir(null) ?: context.filesDir,
         "media",
@@ -144,7 +146,7 @@ class MediaCache(context: Context) {
     }
 
     private fun toPlayableUrl(fileName: String): String =
-        URL_PREFIX + android.net.Uri.encode(fileName)
+        MediaCacheContentProvider.contentUri(appPackageName, fileName).toString()
 
     fun invalidate(mediaId: String) {
         synchronized(lock) {
@@ -163,24 +165,55 @@ class MediaCache(context: Context) {
         val fileName = fileNameFor(mediaId, sourceUrl)
         val target = File(root, fileName)
         val temp = File(root, "$fileName.part")
+        var existing = if (temp.isFile) temp.length() else 0L
+
+        val digest = MessageDigest.getInstance("SHA-256")
+        if (existing > 0L) {
+            FileInputStream(temp).use { input ->
+                val buffer = ByteArray(128 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read <= 0) break
+                    digest.update(buffer, 0, read)
+                }
+            }
+        }
 
         val connection = (URL(sourceUrl).openConnection() as HttpURLConnection).apply {
             connectTimeout = 30_000
             readTimeout = 120_000
             instanceFollowRedirects = true
+            if (existing > 0L) setRequestProperty("Range", "bytes=$existing-")
         }
 
         var etag = ""
         var lastModified = ""
         try {
-            if (connection.responseCode !in 200..299) {
-                throw IllegalStateException("Tải media thất bại: HTTP ${connection.responseCode}")
+            val code = connection.responseCode
+            if (code !in 200..299) {
+                throw IllegalStateException("Tải media thất bại: HTTP $code")
             }
+
+            val resumed = existing > 0L && code == 206
+            if (existing > 0L && code == 200) {
+                temp.delete()
+                digest.reset()
+                existing = 0L
+            }
+
             etag = connection.getHeaderField("ETag")?.trim('"') ?: ""
             lastModified = connection.getHeaderField("Last-Modified") ?: ""
 
             connection.inputStream.use { input ->
-                FileOutputStream(temp).use { output -> input.copyTo(output, 128 * 1024) }
+                FileOutputStream(temp, resumed).use { output ->
+                    val buffer = ByteArray(128 * 1024)
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read <= 0) break
+                        output.write(buffer, 0, read)
+                        digest.update(buffer, 0, read)
+                    }
+                }
             }
         } finally {
             connection.disconnect()
@@ -192,17 +225,7 @@ class MediaCache(context: Context) {
         }
 
         val expected = checksum.trim()
-        val actualSha = if (expected.isNotEmpty()) {
-            try {
-                sha256(temp)
-            } catch (e: Exception) {
-                temp.delete()
-                throw IllegalStateException("Không tính được checksum: ${e.message}")
-            }
-        } else {
-            ""
-        }
-
+        val actualSha = digest.digest().joinToString("") { "%02x".format(it) }
         if (expected.isNotEmpty() && !actualSha.equals(expected, ignoreCase = true)) {
             Log.e(TAG, "Checksum mismatch for $mediaId: expected=$expected actual=$actualSha")
             temp.delete()

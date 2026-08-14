@@ -6,6 +6,7 @@ export const IPC = {
   lookupMedia: "cms:lookup-media",
   downloadMedia: "cms:download-media",
   clearMediaCache: "cms:clear-media-cache",
+  invalidateMedia: "cms:invalidate-media",
   screenshot: "cms:screenshot",
   reboot: "cms:reboot",
   setSystemVolume: "cms:set-system-volume",

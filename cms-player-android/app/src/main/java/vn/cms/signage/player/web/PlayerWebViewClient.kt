@@ -45,11 +45,10 @@ class PlayerWebViewClient(
 
         Log.d(
             "PlayerWebView",
-            "Serve media file=$fileName size=${file.length()} mime=${RangeResponse.mimeTypeOf(file)} range=$rangeHeader (Range ignored → 200 full body)",
+            "Serve media file=$fileName size=${file.length()} mime=${RangeResponse.mimeTypeOf(file)} range=$rangeHeader",
         )
 
         return runCatching {
-            // Always full-file 200 — see RangeResponse KDoc (WebView Range bug → PIPELINE_ERROR_READ)
             RangeResponse.build(file, rangeHeader)
         }.getOrElse {
             Log.e("PlayerWebView", "Lỗi phục vụ media $fileName size=${file.length()}", it)

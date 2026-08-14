@@ -20,6 +20,8 @@ const bridge = {
   downloadMedia: (media: MediaRef) =>
     ipcRenderer.invoke(IPC.downloadMedia, media),
   clearMediaCache: () => ipcRenderer.invoke(IPC.clearMediaCache),
+  invalidateMedia: (mediaId: string) =>
+    ipcRenderer.invoke(IPC.invalidateMedia, mediaId),
 
   screenshot: () => ipcRenderer.invoke(IPC.screenshot),
   reboot: () => ipcRenderer.invoke(IPC.reboot),

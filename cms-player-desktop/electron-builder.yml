@@ -19,7 +19,7 @@ asar: true
 # giữ chỗ, lúc chạy thật app tự trỏ feed về server đang cấu hình.
 publish:
   - provider: generic
-    url: http://localhost:4300/api/player/app-update/windows
+    url: http://localhost:4310/api/player/app-update/windows
     channel: latest
 
 win:
