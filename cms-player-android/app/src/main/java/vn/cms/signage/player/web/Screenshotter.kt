@@ -23,19 +23,32 @@ object Screenshotter {
             throw IllegalStateException("Chưa có nội dung nào trên màn hình để chụp")
         }
 
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val maxEdge = 1280
+        val scale = minOf(1f, maxEdge.toFloat() / maxOf(width, height))
+        val outW = maxOf(1, (width * scale).toInt())
+        val outH = maxOf(1, (height * scale).toInt())
+
+        val source = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            copyWithPixelCopy(activity, view, bitmap)
+            copyWithPixelCopy(activity, view, source)
         } else {
-            drawOnUiThread(activity, view, bitmap)
+            drawOnUiThread(activity, view, source)
+        }
+
+        val bitmap = if (outW == width && outH == height) {
+            source
+        } else {
+            Bitmap.createScaledBitmap(source, outW, outH, true).also {
+                if (it !== source) source.recycle()
+            }
         }
 
         val output = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, 90, output)
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 60, output)
         bitmap.recycle()
 
-        return "data:image/png;base64," +
+        return "data:image/jpeg;base64," +
             Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP)
     }
 

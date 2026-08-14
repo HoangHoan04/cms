@@ -5,6 +5,7 @@ import { IPC } from "./ipcChannels";
 import {
   clearMediaCache,
   downloadMedia,
+  invalidateMedia,
   lookupMedia,
   type MediaRef,
 } from "./mediaCache";
@@ -16,7 +17,17 @@ import { allowQuit, relaunchApp, requireMainWindow } from "./window";
 async function capturePage(): Promise<string> {
   const image = await requireMainWindow().webContents.capturePage();
   if (image.isEmpty()) throw new Error("Ảnh chụp màn hình rỗng");
-  return `data:image/png;base64,${image.toPNG().toString("base64")}`;
+  const size = image.getSize();
+  const maxEdge = 1280;
+  const scale = Math.min(1, maxEdge / Math.max(size.width, size.height));
+  const resized =
+    scale < 1
+      ? image.resize({
+          width: Math.max(1, Math.round(size.width * scale)),
+          height: Math.max(1, Math.round(size.height * scale)),
+        })
+      : image;
+  return `data:image/jpeg;base64,${resized.toJPEG(60).toString("base64")}`;
 }
 
 export function registerIpcHandlers() {
@@ -38,6 +49,9 @@ export function registerIpcHandlers() {
     downloadMedia(media),
   );
   ipcMain.handle(IPC.clearMediaCache, () => clearMediaCache());
+  ipcMain.handle(IPC.invalidateMedia, (_event, mediaId: string) =>
+    invalidateMedia(mediaId),
+  );
 
   ipcMain.handle(IPC.screenshot, () => capturePage());
 
