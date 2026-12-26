@@ -35,6 +35,18 @@ const bridge = {
   setApiBaseUrl: (url: string) => ipcRenderer.invoke(IPC.setApiBaseUrl, url),
   saveRuntimeConfig: (payload: { apiBaseUrl: string; deviceName?: string }) =>
     ipcRenderer.invoke(IPC.saveRuntimeConfig, payload),
+
+  getDesktopSettings: () => ipcRenderer.invoke(IPC.getDesktopSettings),
+  saveDesktopSettings: (settings: unknown) =>
+    ipcRenderer.invoke(IPC.saveDesktopSettings, settings),
+  toggleFullscreen: () => ipcRenderer.invoke(IPC.toggleFullscreen),
+  onUpdateProgress: (listener: (progress: unknown) => void) => {
+    const handler = (_event: unknown, progress: unknown) => listener(progress);
+    ipcRenderer.on(IPC.updateProgress, handler);
+    return () => {
+      ipcRenderer.off(IPC.updateProgress, handler);
+    };
+  },
 };
 
 contextBridge.exposeInMainWorld("cmsNative", bridge);

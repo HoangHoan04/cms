@@ -1,6 +1,6 @@
 appId: vn.cms.signage.player
-productName: CMS Player
-copyright: CMS Signage
+productName: Ledio Player
+copyright: Ledio
 
 directories:
   output: release
@@ -13,6 +13,7 @@ files:
   - "!**/*.map"
 
 asar: true
+afterPack: scripts/brand-exe.mjs
 
 # Bắt buộc phải khai báo publish thì electron-builder mới sinh latest.yml —
 # đó là file mà electron-updater đọc để biết có bản mới. URL ở đây chỉ là chỗ
@@ -29,8 +30,10 @@ win:
     - target: portable
       arch: [x64]
   # Tên file không dấu cách — tránh lỗi spawn UNKNOWN khi NSIS chạy installer tạm
+  # Giữ tên file chạy cũ để cập nhật đè lên bản đã cài và lối tắt cũ vẫn dùng được
   executableName: CMSPlayer
-  artifactName: CMS-Player-Setup-${version}-${arch}.${ext}
+  artifactName: Ledio-Player-Setup-${version}-${arch}.${ext}
+  # Biểu tượng và tên hiện của file chạy do scripts/brand-exe.mjs ghi
   signAndEditExecutable: false
   verifyUpdateCodeSignature: false
   forceCodeSigning: false
@@ -41,12 +44,20 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: CMS Player
+  shortcutName: Ledio Player
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerSidebar: build/installerSidebar.bmp
+  uninstallerSidebar: build/installerSidebar.bmp
+  installerHeader: build/installerHeader.bmp
+  include: build/installer.nsh
+  installerLanguages: [vi_VN]
+  language: "1066"
   deleteAppDataOnUninstall: false
   runAfterFinish: true
 
 portable:
-  artifactName: CMS-Player-Portable-${version}-${arch}.${ext}
+  artifactName: Ledio-Player-Portable-${version}-${arch}.${ext}
 
 linux:
   target:
@@ -56,7 +67,7 @@ linux:
       arch: [x64, arm64]
   category: AudioVideo
   synopsis: Trinh phat digital signage
-  artifactName: ${productName}-${version}-${arch}.${ext}
+  artifactName: Ledio-Player-${version}-${arch}.${ext}
 
 deb:
   depends:

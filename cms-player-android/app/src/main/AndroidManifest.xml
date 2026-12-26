@@ -34,7 +34,7 @@
         android:largeHeap="true"
         android:supportsRtl="true"
         android:theme="@style/Theme.CmsPlayer"
-        android:banner="@mipmap/ic_launcher"
+        android:banner="@drawable/tv_banner"
         android:usesCleartextTraffic="true">
 
         <activity

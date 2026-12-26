@@ -1,4 +1,9 @@
 import { app, ipcMain } from "electron";
+import {
+  getDesktopConfig,
+  saveDesktopSettings,
+  type DesktopSettings,
+} from "./desktopConfig";
 import { collectDeviceInfo, collectMetrics } from "./deviceInfo";
 import { getOrCreateInstallId } from "./installId";
 import { IPC } from "./ipcChannels";
@@ -12,7 +17,12 @@ import {
 import { saveRuntimeConfigFile } from "./runtimeConfigFile";
 import { powerOff, powerOn, reboot, setSystemVolume } from "./systemActions";
 import { applyUpdate, setApiBaseUrl, type UpdatePayload } from "./updater";
-import { allowQuit, relaunchApp, requireMainWindow } from "./window";
+import {
+  allowQuit,
+  relaunchApp,
+  requireMainWindow,
+  toggleFullscreen,
+} from "./window";
 
 async function capturePage(): Promise<string> {
   const image = await requireMainWindow().webContents.capturePage();
@@ -87,4 +97,13 @@ export function registerIpcHandlers() {
     (_event, payload: { apiBaseUrl: string; deviceName?: string }) =>
       saveRuntimeConfigFile(payload),
   );
+
+  ipcMain.handle(IPC.getDesktopSettings, (): DesktopSettings => {
+    const { devTools: _devTools, ...settings } = getDesktopConfig();
+    return settings;
+  });
+  ipcMain.handle(IPC.saveDesktopSettings, (_event, settings: DesktopSettings) =>
+    saveDesktopSettings(settings),
+  );
+  ipcMain.handle(IPC.toggleFullscreen, () => toggleFullscreen());
 }

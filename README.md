@@ -1,4 +1,4 @@
-# CMS Signage
+# Ledio
 
 Hệ thống quản trị và phát nội dung màn hình (digital signage): upload media, lập playlist/lịch phát, ghép thiết bị, phát video/ảnh trên TV box Android và máy Windows/Linux.
 
