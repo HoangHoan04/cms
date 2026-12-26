@@ -16,7 +16,8 @@
     "dist:win": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dist-win.ps1",
     "dist:win:portable": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dist-win-portable.ps1",
     "dist:linux": "npm run build && electron-builder --linux --x64 --arm64",
-    "dist:dir": "npm run build && electron-builder --dir"
+    "dist:dir": "npm run build && electron-builder --dir",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "electron-updater": "^6.6.2",
