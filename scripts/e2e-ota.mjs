@@ -73,7 +73,7 @@ async function main() {
 
   console.log('[1] Upload ban Windows');
   const win = await uploadRelease(token, {
-    file: 'cms-player-desktop/release/CMS Player-Setup-1.0.0-x64.exe',
+    file: 'cms-player-desktop/release/Ledio-Player-Setup-1.0.0-x64.exe',
     platform: 'WINDOWS',
     arch: 'x64',
     appVersion: '9.9.9',

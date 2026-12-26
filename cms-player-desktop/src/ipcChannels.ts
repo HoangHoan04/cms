@@ -15,4 +15,8 @@ export const IPC = {
   restartApp: "cms:restart-app",
   setApiBaseUrl: "cms:set-api-base-url",
   saveRuntimeConfig: "cms:save-runtime-config",
+  getDesktopSettings: "cms:get-desktop-settings",
+  saveDesktopSettings: "cms:save-desktop-settings",
+  toggleFullscreen: "cms:toggle-fullscreen",
+  updateProgress: "cms:update-progress",
 } as const;
