@@ -1,6 +1,10 @@
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:4399/api').replace(/\/+$/, '');
-const ADMIN = { username: 'admin', password: 'tudo123@' };
+const ADMIN = { username: 'admin', password: process.env.LEDIO_ADMIN_PASSWORD };
+if (!ADMIN.password) {
+  console.error('Đặt biến LEDIO_ADMIN_PASSWORD là mật khẩu tài khoản admin của máy chủ thử');
+  process.exit(1);
+}
 
 async function call(path, { method = 'POST', token, body } = {}) {
   const res = await fetch(`${BASE}${path}`, {

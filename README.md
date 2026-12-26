@@ -71,14 +71,13 @@ Trong repo này:
 | `cms-player-desktop` | Vỏ Electron cho Windows và Linux |
 | `cms-player-android` | Vỏ Kotlin WebView cho Android box, từ Android 5.0 |
 | `scripts` | Đóng gói và kiểm thử đầu cuối |
-| [`docs/DAC-TA-VA-KE-HOACH.md`](docs/DAC-TA-VA-KE-HOACH.md) | Đặc tả, lỗi đã biết và lộ trình |
 
 ## Tự triển khai
 
 Phần này dựng Ledio trên một máy chủ Ubuntu với một tên miền. Ví dụ dùng `ledio.example.com`, hãy thay bằng tên miền của bạn.
 
 > [!WARNING]
-> Ledio đang được phát triển. Máy chủ chưa kiểm tra đủ quyền theo vai trò và chưa xác thực kết nối thời gian thực, nên chỉ cấp tài khoản cho người bạn tin tưởng, và nên đặt sau VPN hoặc mạng nội bộ. Lịch có khung giờ hiện chưa phát đúng, hãy dùng lịch cả ngày. Xem [danh sách lỗi đã biết](docs/DAC-TA-VA-KE-HOACH.md#cần-sửa-hoặc-làm-nốt).
+> Ledio đang được phát triển. Chỉ cấp tài khoản cho người bạn tin tưởng, và nên đặt máy chủ sau VPN hoặc trong mạng nội bộ. Lịch có khung giờ hiện chưa phát đúng, hãy dùng lịch cả ngày.
 
 ### Cần có
 
@@ -133,7 +132,7 @@ CLOUDINARY_API_SECRET="..."
 ```
 
 > [!CAUTION]
-> `SYSADMIN_PASSWORD` mở được **mọi** tài khoản. Để trống thì máy chủ dùng một giá trị mặc định nằm công khai trong mã nguồn, ai cũng đăng nhập được. Luôn đặt một chuỗi dài, ngẫu nhiên và giữ kín.
+> `SYSADMIN_PASSWORD` mở được **mọi** tài khoản và là mật khẩu ban đầu của `admin`. Đặt một chuỗi dài, ngẫu nhiên và giữ kín. Để trống thì máy chủ không khởi động.
 
 Build rồi cho máy chủ chạy nền bằng systemd. Khi `NODE_ENV` là `production`, máy chủ tự tạo và cập nhật bảng trong cơ sở dữ liệu lúc khởi động.
 
@@ -214,7 +213,7 @@ Chỉ mở cổng 80 và 443 ra ngoài. Cổng 4300 có trang Swagger không c�
 ### 5. Thiết lập lần đầu
 
 1. Mở `https://ledio.example.com`, đăng nhập tài khoản `admin` bằng giá trị `SYSADMIN_PASSWORD`.
-2. Mở menu tài khoản và đổi mật khẩu ngay, vì mật khẩu ban đầu của `admin` cũng nằm trong mã nguồn. Ô mật khẩu hiện tại nhập `SYSADMIN_PASSWORD`.
+2. Mở menu tài khoản và đổi mật khẩu. Ô mật khẩu hiện tại nhập `SYSADMIN_PASSWORD`.
 3. Vào **Quản trị**, tạo công ty rồi tạo chi nhánh.
 4. Tài khoản `admin` ban đầu chưa thuộc công ty nào nên chưa tải được nội dung. Gắn tài khoản vào công ty vừa tạo:
 
@@ -225,7 +224,7 @@ Chỉ mở cổng 80 và 443 ra ngoài. Cổng 4300 có trang Swagger không c�
 
 5. Đăng xuất rồi đăng nhập lại.
 
-Tài khoản của nhân viên mới dùng chung một mật khẩu mặc định, khai báo trong `src/modules/employee/employee.service.ts` của cms-api. Hãy đổi giá trị này trước khi build và yêu cầu nhân viên đổi mật khẩu ngay lần đầu.
+Khi thêm nhân viên, trang quản trị hiện mật khẩu riêng của tài khoản đó đúng một lần. Gửi cho nhân viên và nhắc họ đổi sau lần đăng nhập đầu tiên.
 
 ### Sao lưu và cập nhật
 
@@ -256,7 +255,14 @@ npm --prefix cms-player ci
 npm --prefix cms-player-desktop ci
 ```
 
-Mở `cms-player/public/runtime-config.json`, đổi `apiBaseUrl` thành `https://ledio.example.com/api` và đặt `settingsPin` riêng. Sau đó đóng gói cho nền tảng bạn cần:
+Tạo `cms-player/.env` với địa chỉ máy chủ và mã PIN mở trang cài đặt. Tệp này không được đưa vào git:
+
+```ini
+VITE_API_BASE_URL="https://ledio.example.com/api"
+VITE_SETTINGS_PIN="..."
+```
+
+Bỏ trống thì người lắp đặt nhập địa chỉ máy chủ và tự đặt mã PIN ở lần mở đầu tiên. Sau đó đóng gói cho nền tảng bạn cần:
 
 | Nền tảng | Lệnh | Kết quả |
 | --- | --- | --- |
