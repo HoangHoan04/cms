@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CMS Player</string>
-    <string name="device_admin_description">Cho phép CMS Player khoá thiết bị ở chế độ kiosk, khởi động lại và cài bản cập nhật tự động.</string>
+    <string name="app_name">Ledio Player</string>
+    <string name="device_admin_description">Cho phép Ledio Player khoá thiết bị ở chế độ kiosk, khởi động lại và cài bản cập nhật tự động.</string>
     <string name="service_channel_name">Trình phát nội dung</string>
-    <string name="service_notification_title">CMS Player đang chạy</string>
+    <string name="service_notification_title">Ledio Player đang chạy</string>
     <string name="service_notification_text">Đang phát nội dung số</string>
 </resources>

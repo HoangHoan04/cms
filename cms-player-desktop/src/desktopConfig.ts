@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { writeFile } from "node:fs/promises";
 import { getDesktopConfigPath } from "./paths";
 
 export interface DesktopConfig {
@@ -37,22 +38,51 @@ function readCommandLineOverrides(): Partial<DesktopConfig> {
   return overrides;
 }
 
-let cached: DesktopConfig | null = null;
+/** Các mục người lắp đặt sửa được trong trang cài đặt của trình phát */
+export type DesktopSettings = Omit<DesktopConfig, "devTools">;
 
-export function getDesktopConfig(): DesktopConfig {
-  if (cached) return cached;
-
-  let fromFile: Partial<DesktopConfig> = {};
+function readConfigFile(): Partial<DesktopConfig> {
   try {
     const raw = readFileSync(getDesktopConfigPath(), "utf8").replace(
       /^\uFEFF/,
       "",
     );
-    fromFile = JSON.parse(raw) as Partial<DesktopConfig>;
+    return JSON.parse(raw) as Partial<DesktopConfig>;
   } catch {
     //! Không có file cấu hình là trường hợp bình thường của bản cài mới
+    return {};
   }
+}
 
-  cached = { ...defaults, ...fromFile, ...readCommandLineOverrides() };
+let cached: DesktopConfig | null = null;
+
+export function getDesktopConfig(): DesktopConfig {
+  if (cached) return cached;
+
+  cached = { ...defaults, ...readConfigFile(), ...readCommandLineOverrides() };
   return cached;
+}
+
+/** Ghi xuống file, có hiệu lực từ lần mở ứng dụng tiếp theo */
+export async function saveDesktopSettings(
+  settings: DesktopSettings,
+): Promise<void> {
+  const { dailyRestartAt } = settings;
+  const next: Partial<DesktopConfig> = {
+    ...readConfigFile(),
+    kiosk: !!settings.kiosk,
+    hideCursor: !!settings.hideCursor,
+    allowExitShortcut: !!settings.allowExitShortcut,
+    autoStart: !!settings.autoStart,
+    allowSystemPower: !!settings.allowSystemPower,
+    dailyRestartAt:
+      dailyRestartAt && /^\d{1,2}:\d{2}$/.test(dailyRestartAt)
+        ? dailyRestartAt
+        : null,
+  };
+  await writeFile(
+    getDesktopConfigPath(),
+    `${JSON.stringify(next, null, 2)}\n`,
+    "utf8",
+  );
 }
