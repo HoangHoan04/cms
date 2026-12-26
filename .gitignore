@@ -2,8 +2,7 @@
 cms-admin/
 cms-api/
 cms-player/
-docs/*
-!docs/DAC-TA-VA-KE-HOACH.md
+docs/
 
 # Dependencies
 node_modules/

@@ -4,7 +4,11 @@ import { readFile, stat } from 'node:fs/promises';
 import { basename } from 'node:path';
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:4399/api').replace(/\/+$/, '');
-const ADMIN = { username: 'admin', password: 'DA-XOA' };
+const ADMIN = { username: 'admin', password: process.env.LEDIO_ADMIN_PASSWORD };
+if (!ADMIN.password) {
+  console.error('Đặt biến LEDIO_ADMIN_PASSWORD là mật khẩu tài khoản admin của máy chủ thử');
+  process.exit(1);
+}
 
 let passed = 0;
 let failed = 0;
