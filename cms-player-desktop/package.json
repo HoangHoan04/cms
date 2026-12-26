@@ -6,7 +6,7 @@
   "private": true,
   "main": "dist/main.js",
   "author": "Ledio",
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "scripts": {
     "sync:web": "node scripts/sync-web.mjs",
     "compile": "tsc -p tsconfig.json",
