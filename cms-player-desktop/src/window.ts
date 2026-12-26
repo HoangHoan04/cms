@@ -2,7 +2,11 @@ import { BrowserWindow, app, globalShortcut, powerSaveBlocker } from "electron";
 import { join } from "node:path";
 import { getDesktopConfig } from "./desktopConfig";
 import { writeLog } from "./logger";
-import { APP_ORIGIN } from "./paths";
+import { APP_ORIGIN, getWebDir } from "./paths";
+
+const APP_BACKGROUND = "#0d0f12";
+/** Cao bằng thanh tiêu đề do cms-player vẽ (.titlebar) */
+const TITLE_BAR_HEIGHT = 36;
 
 let mainWindow: BrowserWindow | null = null;
 let quitRequested = false;
@@ -102,6 +106,12 @@ function scheduleDailyRestart(value: string | null) {
   }, next.getTime() - now.getTime());
 }
 
+export function toggleFullscreen() {
+  const window = requireMainWindow();
+  // Không dùng isKiosk(): trên Linux hàm này trả về true cả khi chỉ đang toàn màn hình
+  if (!getDesktopConfig().kiosk) window.setFullScreen(!window.isFullScreen());
+}
+
 function registerExitShortcut() {
   globalShortcut.register("Control+Alt+Shift+Q", () => {
     allowQuit();
@@ -116,9 +126,24 @@ export function createMainWindow(): BrowserWindow {
     show: false,
     fullscreen: config.kiosk,
     kiosk: config.kiosk,
-    frame: !config.kiosk,
+    ...(config.kiosk
+      ? { frame: false }
+      : {
+          width: 1280,
+          height: 720 + TITLE_BAR_HEIGHT,
+          minWidth: 800,
+          minHeight: 480,
+          titleBarStyle: "hidden" as const,
+          titleBarOverlay: {
+            color: "#15181c",
+            symbolColor: "#b9c0ca",
+            height: TITLE_BAR_HEIGHT,
+          },
+        }),
+    title: "Ledio Player",
+    icon: join(getWebDir(), "icon-192.png"),
     autoHideMenuBar: true,
-    backgroundColor: "#000000",
+    backgroundColor: APP_BACKGROUND,
     webPreferences: {
       preload: join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -140,9 +165,28 @@ export function createMainWindow(): BrowserWindow {
   window.webContents.on("dom-ready", () => {
     if (config.hideCursor) {
       void window.webContents.insertCSS(
-        "*, *::before, *::after { cursor: none !important; }",
+        // Trang cài đặt và trang có nút bấm đặt data-cursor để hiện lại con trỏ
+        'html:not([data-cursor="visible"]), html:not([data-cursor="visible"]) * { cursor: none !important; }',
       );
     }
+  });
+
+  window.webContents.on("before-input-event", (event, input) => {
+    if (input.type !== "keyDown" || input.key !== "F11") return;
+    event.preventDefault();
+    toggleFullscreen();
+  });
+
+  // Thanh tiêu đề do trang web vẽ, vào toàn màn hình thì giấu đi
+  let hideTitleBar: Promise<string> | null = null;
+  window.on("enter-full-screen", () => {
+    hideTitleBar ??= window.webContents.insertCSS(
+      ".titlebar { display: none !important; }",
+    );
+  });
+  window.on("leave-full-screen", () => {
+    void hideTitleBar?.then((key) => window.webContents.removeInsertedCSS(key));
+    hideTitleBar = null;
   });
 
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));

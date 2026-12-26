@@ -1,32 +1,39 @@
 import { app } from "electron";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
 const LINUX_DESKTOP_FILE = "cms-player.desktop";
 
-function enableLinuxAutostart(): void {
+function setLinuxAutostart(enabled: boolean): void {
   const dir = join(homedir(), ".config", "autostart");
+  const file = join(dir, LINUX_DESKTOP_FILE);
+  if (!enabled) {
+    rmSync(file, { force: true });
+    return;
+  }
+
   mkdirSync(dir, { recursive: true });
 
   const entry = [
     "[Desktop Entry]",
     "Type=Application",
-    "Name=CMS Player",
-    `Exec=${process.execPath}`,
+    "Name=Ledio Player",
+    // AppImage chạy từ thư mục tạm đổi tên mỗi lần mở, phải trỏ về chính file AppImage
+    `Exec="${process.env.APPIMAGE ?? process.execPath}"`,
     "X-GNOME-Autostart-enabled=true",
     "Terminal=false",
     "NoDisplay=false",
     "",
   ].join("\n");
 
-  writeFileSync(join(dir, LINUX_DESKTOP_FILE), entry, "utf8");
+  writeFileSync(file, entry, "utf8");
 }
 
 export function configureAutoStart(enabled: boolean): void {
   try {
     if (process.platform === "linux") {
-      if (enabled) enableLinuxAutostart();
+      setLinuxAutostart(enabled);
       return;
     }
 

@@ -1,6 +1,7 @@
 import { app } from "electron";
 import { autoUpdater } from "electron-updater";
-import { allowQuit } from "./window";
+import { IPC } from "./ipcChannels";
+import { allowQuit, getMainWindow } from "./window";
 
 export interface UpdatePayload {
   version?: string;
@@ -12,6 +13,17 @@ export interface UpdatePayload {
 let apiBaseUrl: string | null = null;
 let configured = false;
 let updating = false;
+let nextVersion: string | undefined;
+
+/** Đủ lâu để người đứng trước màn hình đọc được là máy đang cập nhật */
+const INSTALL_NOTICE_MS = 3000;
+
+function reportProgress(percent: number | null) {
+  getMainWindow()?.webContents.send(
+    IPC.updateProgress,
+    percent === null ? null : { version: nextVersion, percent },
+  );
+}
 
 export function setApiBaseUrl(url: string) {
   if (url && url !== apiBaseUrl) {
@@ -45,6 +57,7 @@ function configureFeed() {
 
   autoUpdater.on("error", (err) => {
     updating = false;
+    reportProgress(null);
     console.error("[update] Lỗi cập nhật:", err);
   });
 
@@ -52,14 +65,25 @@ function configureFeed() {
     updating = false;
   });
 
+  autoUpdater.on("update-available", (info) => {
+    nextVersion = info.version;
+    reportProgress(0);
+  });
+
   autoUpdater.on("download-progress", (progress) => {
+    // Mốc 100 dành cho lúc bắt đầu cài đặt
+    reportProgress(Math.min(99, progress.percent));
     console.info(`[update] Đã tải ${Math.round(progress.percent)}%`);
   });
 
   autoUpdater.on("update-downloaded", (info) => {
     console.info(`[update] Đã tải xong ${info.version}, đang cài đặt`);
+    reportProgress(100);
     allowQuit();
-    setImmediate(() => autoUpdater.quitAndInstall(true, true));
+    setTimeout(
+      () => autoUpdater.quitAndInstall(true, true),
+      INSTALL_NOTICE_MS,
+    );
   });
 
   configured = true;

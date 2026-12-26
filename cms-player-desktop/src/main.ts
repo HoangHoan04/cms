@@ -15,12 +15,12 @@ import {
   getMainWindow,
 } from "./window";
 
-if (process.platform === "win32") {
-  app.setPath(
-    "userData",
-    join(process.env.LOCALAPPDATA ?? app.getPath("appData"), "CMS Player"),
-  );
-}
+// Giữ tên thư mục cũ để máy đã cài bản trước không mất ghép nối và media đã tải
+const DATA_DIR = "CMS Player";
+const dataRoot =
+  (process.platform === "win32" && process.env.LOCALAPPDATA) ||
+  app.getPath("appData");
+app.setPath("userData", join(dataRoot, DATA_DIR));
 
 registerPrivilegedSchemes();
 
@@ -45,7 +45,7 @@ if (!hasLock) {
     installConsoleBridge();
     writeLog(
       "INFO",
-      `[main] CMS Player ${app.getVersion()} khởi động (kiosk=${config.kiosk})`,
+      `[main] Ledio Player ${app.getVersion()} khởi động (kiosk=${config.kiosk})`,
     );
 
     registerProtocolHandlers();

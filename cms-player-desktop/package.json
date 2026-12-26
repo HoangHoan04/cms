@@ -1,11 +1,11 @@
 {
   "name": "cms-player-desktop",
-  "productName": "CMS Player",
+  "productName": "Ledio Player",
   "version": "1.0.5",
   "description": "Trinh phat digital signage cho Windows va Linux",
   "private": true,
   "main": "dist/main.js",
-  "author": "CMS Signage",
+  "author": "Ledio",
   "license": "UNLICENSED",
   "scripts": {
     "sync:web": "node scripts/sync-web.mjs",
@@ -26,6 +26,7 @@
     "@types/node": "^24.13.3",
     "electron": "^39.2.5",
     "electron-builder": "^26.0.12",
+    "resedit": "^1.7.2",
     "typescript": "~5.9.3"
   }
 }
