@@ -12,6 +12,13 @@
     "build:all": "npm run build:win && npm run build:apk",
     "setup:android-sdk": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-android-sdk.ps1",
     "test:e2e:ota": "node scripts/e2e-ota.mjs",
-    "test:e2e:device": "node scripts/e2e-device.mjs"
+    "test:e2e:device": "node scripts/e2e-device.mjs",
+    "typecheck": "npm --prefix cms-player-desktop run typecheck",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7"
   }
 }

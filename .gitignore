@@ -47,7 +47,6 @@ keystore.properties
 .env
 .env.local
 .env.*.local
-!.env.example
 
 # Logs
 logs/
@@ -68,3 +67,7 @@ Thumbs.db
 uploads/
 tmp/
 temp/
+
+# Chỉ .env.example được đưa vào repo
+.env.*
+!.env.example
