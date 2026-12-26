@@ -14,6 +14,7 @@ Hệ thống quản trị và phát nội dung màn hình (digital signage): upl
 
 ## Tài liệu
 
+- [Đặc tả và kế hoạch phát triển](docs/DAC-TA-VA-KE-HOACH.md) — tính năng, tiêu chí nghiệm thu, lộ trình
 - [Hướng dẫn sử dụng](docs/HUONG-DAN-SU-DUNG.md) — cài đặt, vận hành admin, ghép thiết bị, khuyến nghị encode video
 - [Plan tối ưu hiệu năng](docs/PLAN-TOI-UU-HIEU-NANG.md) — rà soát 3 source, băng thông, đường truyền, render video
 
