@@ -10,7 +10,6 @@
 <p align="center">Tải nội dung lên một lần, đặt lịch, rồi phát trên TV, máy chiếu và màn hình ở mọi chi nhánh.</p>
 
 <p align="center">
-  <a href="https://github.com/HoangHoan04/cms/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/HoangHoan04/cms/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="Giấy phép AGPL-3.0" src="https://img.shields.io/badge/gi%E1%BA%A5y_ph%C3%A9p-AGPL--3.0-2447D6"></a>
   <img alt="Windows, Linux, Android" src="https://img.shields.io/badge/n%E1%BB%81n_t%E1%BA%A3ng-Windows_%7C_Linux_%7C_Android-15181E">
   <img alt="Node.js 22" src="https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white">
@@ -324,7 +323,7 @@ Kiểm tra trước khi đẩy: `npm run typecheck`.
 
 1. Tạo nhánh từ `main`, sửa và mở pull request.
 2. Viết commit và tiêu đề pull request theo [Conventional Commits](https://www.conventionalcommits.org/): loại bằng tiếng Anh, mô tả bằng tiếng Việt, tối đa 72 ký tự. Ví dụ: `fix(player): giữ âm lượng sau khi khởi động lại`.
-3. Chạy các lệnh kiểm tra ở trên trước khi đẩy lên. CI chạy lại đúng các lệnh đó.
+3. Chạy các lệnh kiểm tra ở trên trước khi đẩy lên. Repo không chạy CI trên GitHub, nên đây là lần kiểm tra duy nhất trước khi gộp.
 
 ## Giấy phép
 
